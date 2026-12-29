@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.join(__dirname,'..'),engine=require(path.join(root,'vendor/alphaTab.min.js')),els=new Map(),storage=new Map();let instances=[];
+const el=id=>{if(!els.has(id))els.set(id,{textContent:'',innerHTML:'',value:'',checked:false,hidden:false,disabled:false,style:{setProperty(){}},dataset:{},closest(){return el(id+'-label')},querySelectorAll(){return []}});return els.get(id)};
+class Emitter{constructor(){this.fn=[]}on(f){this.fn.push(f)}emit(v){for(const f of this.fn)f(v)}}
+class Api{
+ constructor(sheet,settings){this.settings=settings;instances.push(this);for(const n of ['error','playerReady','playerPositionChanged','playerStateChanged','activeBeatsChanged','beatMouseDown','playerFinished'])this[n]=new Emitter();this.isReadyForPlayback=false}
+ destroy(){this.destroyed=true}
+ load(score,tracks){this.score=score;this.tracks=tracks;const gen=new engine.midi.MidiFileGenerator(score,new engine.Settings(),new engine.midi.AlphaSynthMidiFileHandler(new engine.midi.MidiFile()));gen.generate();this.tickCache=gen.tickLookup;this.isReadyForPlayback=true;this.playerReady.emit();return true}
+ playPause(){this.played=true}play(){this.played=true;return true}stop(){this.stopped=true}renderTracks(){}updateSettings(){}render(){}changeTrackMute(){}changeTrackSolo(){}playBeat(b){this.preview=b}scrollToCursor(){}
+}
+const namespace={...engine,AlphaTabApi:Api};
+const ctx={document:{addEventListener(){},getElementById:el,querySelectorAll(){return []},baseURI:'https://example.test/guitar-studio/'},window:{alphaTab:namespace},console,URL,localStorage:{setItem:(k,v)=>storage.set(k,v)},engine:namespace,page:'classic',valid:true};
+vm.createContext(ctx);for(const file of ['repertoire.js','course-player.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
+ctx.lesson={id:'test',name:'Test',bpm:60,bars:[[{s:1,f:0,m:64,l:0,r:'i'},{s:1,f:1,m:65,l:1,r:'m'},{s:1,f:3,m:67,l:3,r:'i'},{s:1,f:1,m:65,l:1,r:'m'}]]};
+(async()=>{
+ await vm.runInContext("repOpen({id:'lesson:test',courseLessonId:'test',passages:[]},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);
+ assert.equal(instances.length,1);const api=instances[0];assert.equal(api.settings.display.staveProfile,1);assert.equal(api.score.tempo,60);assert.equal(el('repPlay').disabled,false);assert.equal(el('repMix').hidden,true);assert.equal(api.isLooping,true);assert.equal(api.metronomeVolume,.65);assert.equal(vm.runInContext('repLibrary.length',ctx),0);
+ el('repPlay').onclick();assert(api.played);el('repSpeed').value='50';el('repSpeed').oninput();assert.equal(api.playbackSpeed,.5);assert.match(el('repSpeedLabel').textContent,/30 BPM/);
+ el('repPassName').value='Takt 1';await el('repPassSave').onclick();const saved=JSON.parse(storage.get('gs-coursePassages:test'));assert.equal(saved[0].name,'Takt 1');assert.equal(saved[0].a,0);
+ vm.runInContext('repDestroy()',ctx);assert(api.destroyed);
+ ctx.valid=false;await vm.runInContext("repOpen({id:'discard'},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);assert.equal(instances.length,1);
+ console.log('PASS: shared controller binds actual lesson model, playback/tempo, local passage saving, cleanup and invalidated loading; no repertoire duplication');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.2). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.2
+
+- Vereinheitlichter Player: alle 67 Kurslektionen werden direkt aus dem vorhandenen Notenmodell in alphaTab-Score-Objekte umgesetzt. Dieselben Bedienelemente, synchrones Griffbrett, Vorzähler, Notengruppen-Schrittmodus, Taktloops, Tempotraining und lokal gespeicherte Passagen wie im Repertoire. Keine doppelten Einträge im Repertoire.
+- Sieben General-MIDI-Gitarrenklänge aus dem vorhandenen lokalen Soundfont, Standard je Lernrichtung, Auswahl bleibt lokal gespeichert.
+- Gezielte alphaTab-Artikulationen in passenden Kurslektionen: Hammer-on/Pull-off, Slide, Ganzton-Bending, Vibrato, Palm Muting, Flageolett, Anschlagrichtung, Dynamik und umschaltbarer Shuffle. Klang ist eine Synthese-Näherung, kein realer Gitarrenmitschnitt.
+- Einfache Noten-/TAB-Vorschau als Fallback; unveränderte Lektionen, Lernstände und MusicXML-Basisexport (Spezialtechniken sind dort nicht vollständig enthalten). Die bestehenden Kursübungen bleiben im 4/4-Takt.
 
 ## Version 1.1
 
