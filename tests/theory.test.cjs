@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const els=new Map(),storageMap=new Map(),element=id=>{if(!els.has(id))els.set(id,{innerHTML:'',value:'',checked:false});return els.get(id)};
-const ctx={document:{addEventListener(){},querySelector(){return null}},window:{},page:'theory',guitarTypes:{classical:{default:19,label:'Klassisch'},acoustic:{default:20,label:'Akustik'},electric:{default:24,label:'Elektrisch'}},storage:{get:(k,d)=>storageMap.has(k)?storageMap.get(k):d,set:(k,v)=>storageMap.set(k,v)},$:element,esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),console};
+const ctx={document:{addEventListener(){},querySelector(){return null}},window:{},page:'theory',courses:[{id:'theory',lessons:[{id:'t1',name:'A-Moll-Pentatonik'}]}],guitarTypes:{classical:{default:19,label:'Klassisch'},acoustic:{default:20,label:'Akustik'},electric:{default:24,label:'Elektrisch'}},storage:{get:(k,d)=>storageMap.has(k)?storageMap.get(k):d,set:(k,v)=>storageMap.set(k,v)},$:element,esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),console};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../theory.js'),'utf8'),ctx);
 const evaluate=code=>vm.runInContext(code,ctx);
 const mod=n=>((n%12)+12)%12,tuning=[40,45,50,55,59,64];

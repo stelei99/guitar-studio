@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 0.9). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.0). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.0
+
+- 67 Lektionen: 15 Grundlagen, je 12 für Klassik, Fingerstyle, akustischen Blues und E-Gitarre, 4 Theorie-Praxisübungen. Die Kurse sind in aufeinander aufbauende Module unterteilt und enthalten Schwierigkeitsgrade, technische Übungen, Übungsanweisungen und Lernziele.
+- Persönlicher Übungsplan mit Schwerpunkt, Erfahrungsstufe, Einheitsdauer und Wochenziel. Empfehlungen für Aufwärmen, Hauptlektion und Anwendung/Wiederholung; Wochenübersicht und manuelles Übungsprotokoll.
+- Selbsteinschätzung je Lektion: schwierig (erneut nach 1 Tag), wiederholen (3 Tage), sicher (7 Tage). Letzteres markiert die Lektion als abgeschlossen. Der Plan ist lokal, ohne automatische Leistungsbewertung oder geräteübergreifende Synchronisierung.
+- Die Notenübungen sind eigenständige technische Lernstudien in 4/4. Spezialtechniken wie Bendings, Legato, Vibrato, Flageolett und Shuffle werden erklärt, aber in der einfachen Synthese nicht originalgetreu artikuliert.
 
 ## Version 0.9
 
