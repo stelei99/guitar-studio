@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 0.6). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 0.7). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,11 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 0.7
+
+- Synchrones Mitspiel-Griffbrett im Repertoire: notierte Saiten und Bünde, Akkorde, wählbares System, Stimmung/Kapodaster, automatische horizontale Lagenverfolgung und Notennamen. Ohne Saitenpositionen werden mögliche Positionen in angenommener Standardstimmung (falls keine Stimmung angegeben ist) separat markiert. Nicht als verbindlicher Fingersatz zu verstehen.
+- Tippen auf einen Notenbeat zeigt dessen Positionen; Pausen und Taktwechsel werden aktualisiert.
 
 ## Version 0.6
 
