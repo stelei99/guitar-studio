@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 0.3). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 0.4). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -10,9 +10,11 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
 
-## Version 0.3
+## Version 0.4
 
-- 4 Lernbereiche mit 7 einfachen Viertelnotenübungen
+- 5 Lernbereiche mit insgesamt 22 Lektionen: 15 aufeinander aufbauende Anfängerlektionen (Haltung, Stimmen, Anschlag, Noten/TAB, Rhythmus, Koordination, offene Akkorde, Akkordwechsel, Strumming, Arpeggien und Abschlussübung) und 7 bestehende Vertiefungsübungen
+- Freie Wahl der Lernroute für Anfänger oder bereits Spielende; Lernziele, Übungsaufgaben und Selbstkontrolle
+- Stimmreferenz mit sechs synthetischen Tönen in Standardstimmung (kein Mikrofontuner)
 - Standardnotation (oktavierte Gitarrennotation), Tabulatur, Fingersätze, synthetische Vorschau, Tempo, Taktloop und Metronom
 - MusicXML-Export mit Saiten-/Bundangaben für MuseScore; derzeit keine Importfunktion und keine separate TAB-Notenzeile im exportierten MusicXML
 - Metronom, Griffbrett für klassische Gitarre, Westerngitarre und E-Gitarre (18–24 Bünde je nach Typ), Tonleiteranzeige und lokale Speicherung der Instrumentwahl
@@ -20,4 +22,4 @@ Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter 
 - Hell-/Dunkelmodus, lokale Lernfortschrittspeicherung
 - Offline-PWA; keine Konten oder geräteübergreifende Synchronisierung
 
-Die Übungen sind elementare eigenständige Lernmuster, nicht Auszüge aus Liedern. Das Notenmodell unterstützt aktuell 4/4-Takte aus vier Viertelschlägen mit einzelnen Noten oder simultanen Tönen. Komplexe Rhythmik, unabhängige Stimmen und Repertoireverwaltung folgen.
+Die Übungen sind elementare eigenständige Lernmuster, nicht Auszüge aus Liedern. Das Notenmodell unterstützt aktuell 4/4-Takte mit ganzen, halben, Viertel- und Achtelnoten sowie Pausen, einzelnen oder simultanen Tönen. Komplexere Taktarten im Notenplayer, unabhängige Stimmen und Repertoireverwaltung folgen.
