@@ -1,0 +1,26 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const els=new Map();
+const el=id=>{if(!els.has(id))els.set(id,{value:'',checked:false,disabled:false,hidden:false,textContent:'',querySelectorAll:()=>[]});return els.get(id)};
+const ctx={document:{addEventListener(){},getElementById:el},window:{},Map,Set,console};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../repertoire.js'),'utf8'),ctx);
+const plan=(...args)=>{ctx.args=args;return JSON.parse(JSON.stringify(vm.runInContext('repTrainingPlan(...args)',ctx)))};
+assert.deepEqual(plan(50,62,5,3),{levels:[50,55,60,62],repeats:3,total:12});
+assert.deepEqual(plan(100,100,5,1),{levels:[100],repeats:1,total:1});
+assert.throws(()=>plan(75,50,5,3));assert.throws(()=>plan(50,100,0,3));assert.throws(()=>plan(50,100,5,0));assert.throws(()=>plan(24,100,5,3));
+let staff={index:0,bars:[]},trackModel={staves:[staff]};for(let bar=0;bar<3;bar++){let b={index:bar,staff,voices:[]},v={index:0,bar:b,beats:[]};b.voices=[v];v.beats=[{voice:v,index:0,notes:[{id:bar}],playbackStart:0},{voice:v,index:1,notes:[],isRest:true,playbackStart:960},{voice:v,index:2,notes:[{},{}],playbackStart:1920}];staff.bars.push(b)}
+ctx.tr=trackModel;assert.equal(vm.runInContext('repPracticeBeats(tr,1,2).length',ctx),4);
+const track=el('track'),from=el('from'),to=el('to'),speed=el('speed');track.value='0';from.value='0';to.value='1';speed.value='100';
+for(const [id,value] of Object.entries({repTrainStart:'50',repTrainGoal:'60',repTrainIncrement:'5',repTrainRepeats:'2'}))el(id).value=value;
+const callbacks=[];let stops=0,plays=0,previews=0,playedBeat;
+const api={playerFinished:{on(f){callbacks.push(f)}},play(){plays++;return true},stop(){stops++},playPause(){},scrollToCursor(){},playBeat(beat){playedBeat=beat},tickCache:{getMasterBar(b){return {start:b.index*3840,end:(b.index+1)*3840}},getBeatStart(beat){return beat.voice.bar.index*3840+beat.playbackStart}}};
+const fret={clear(){},preview(){previews++},release(){}};
+ctx.config={api,score:{tracks:[trackModel],masterBars:[{index:0},{index:1},{index:2}]},item:{},live:()=>true,fret,track,from,to,speed,play:el('play'),stop:el('stop')};
+const practice=vm.runInContext('repInitPractice(config)',ctx);practice.ready();
+el('repTrainBegin').onclick();assert.equal(plays,1);assert.equal(api.playbackSpeed,.5);assert.equal(api.isLooping,true);assert.equal(api.playbackRange.endTick,7680);
+const done=()=>callbacks.forEach(f=>f());
+done();assert.equal(api.playbackSpeed,.5);done();assert.equal(api.playbackSpeed,.55);done();done();assert.equal(api.playbackSpeed,.6);done();done();assert.match(el('repTrainInfo').textContent,/Geschafft/);assert.equal(api.isLooping,false);assert.equal(el('repTrainProgress').value,6);assert.equal(speed.disabled,false);
+el('repStepNext').onclick();assert.equal(previews,1);assert.equal(playedBeat.index,0);el('repStepNext').onclick();assert.equal(playedBeat.index,2);el('repStepPrev').onclick();assert.equal(playedBeat.index,0);assert.equal(el('repStepPrev').disabled,true);
+el('repCountIn').checked=true;el('repCountIn').onchange({target:el('repCountIn')});assert.equal(api.countInVolume,.8);
+el('repTrainBegin').onclick();el('repTrainCancel').onclick();assert.equal(api.isLooping,false);const postCancel=api.playbackSpeed;done();assert.equal(api.playbackSpeed,postCancel);
+console.log('PASS: tempo progression, goal clamp, validation, loop completion and cancellation, step navigation, count-in, range boundaries');
