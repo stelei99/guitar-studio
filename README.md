@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 0.8). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 0.9). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,14 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 0.9
+
+- Interaktiver Quintenzirkel mit 12 Durtonarten und parallelen natürlichen Molltonarten, korrekter deutscher Notenbezeichnung und Vorzeichen; Fis/Ges als enharmonische Entsprechung.
+- Tonleiterkarte, Stufenakkorde (Drei-/Septakkorde), theoretische Umkehrungen mit Hörvorschau, Intervalle, Quintenzirkel-Quiz und Intervall-Gehörtraining mit lokaler Statistik.
+- CAGED-Durformen: fünf verschiebbare Griffe mit Tabulaturwerten und Griffbrett-Anzeige. Bei Molltonarten wird die parallele Durtonart verwendet.
+- Fünf Moll-Pentatonik-Boxen in allen zwölf Tonarten; automatische Oktavverschiebung bei kürzerem Griffbrett. Grundtöne und Intervalle farbig hervorgehoben.
+- Alle Theorie-Ansichten in Standardstimmung, Klangvorschau für einzelne Töne, Akkorde und elementare Tonleiterübungen.
 
 ## Version 0.8
 
