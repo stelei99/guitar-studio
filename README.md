@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.0). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,14 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.1
+
+- Mikrofon-Stimmgerät mit chromatischer, automatischer Saiten- oder manueller Saitenauswahl; Cent- und Frequenzanzeige, A4 einstellbar (430–450 Hz), fünf Stimmungen (Standard, Drop D, DADGAD, Halbton tiefer, Open G).
+- Lokale monophone Tonerkennung auf Basis einer YIN-artigen Periodenanalyse, mögliche Griffpositionen des erkannten Tons inklusive Oktave.
+- Mitspieltrainer mit 12 zufälligen Einzeltönen oder den einzelnen Notengruppen einer Kurslektion. Akkordgruppen und Pausen werden übersprungen; korrekte Tonhöhe inklusive Oktave innerhalb ±35 Cent und stabiler Ton lösen den nächsten Schritt aus. Keine Erkennung der tatsächlich verwendeten Saite, Akkorde oder Rhythmik.
+- Mikrofon erst nach explizitem Start und Browserfreigabe; kein Mitschnitt, kein Upload, kein Audio-Monitoring. Beim Verlassen des Bereichs oder Wechsel in einen anderen Tab werden die Mikrofontracks beendet. HTTPS/localhost und unterstützter Browser erforderlich.
+- Automatisierte Tonerkennungstests mit synthetischen Signalen; reale Mikrofonqualität hängt vom Gerät, Signal und Umgebungsgeräuschen ab.
 
 ## Version 1.0
 
