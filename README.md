@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.2). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.3). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.3
+
+- Rhythmustrainer mit Vierteln, Achteln, Offbeats und gemischten Anschlägen/Pausen; 40–140 BPM, vier Schläge Vorzähler, visuelle Achtel-Zählleiste, optionaler Metronomton, einstellbare Toleranz und manueller Latenzausgleich.
+- Noten im Takt: geeignete gerade 4/4-Kurslektionen mit separater Bewertung von Tonhöhe (Einzeltöne, inklusive Oktave) und Anschlagzeitpunkt. Akkorde werden nur zeitlich geprüft; Spezialtechniken wie Legato/Shuffle sind ausgeschlossen.
+- Ergebnis je Anschlag: pünktlich, zu früh, zu spät oder verpasst; zusätzliche Anschläge, Zeitabweichung in Millisekunden. AudioWorklet analysiert Audio lokal; kein Mitschnitt, Upload oder Monitoring. HTTPS/localhost und AudioWorklet-fähiger Browser erforderlich.
+- Kopfhörer für das hörbare Metronom empfohlen. Timing ist eine Näherung; Geräte- und Mikrofonlatenz, Umgebungsgeräusche und Anschlagtechnik beeinflussen die Bewertung. Keine Erkennung der gespielten Saite oder Akkordharmonie.
 
 ## Version 1.2
 
