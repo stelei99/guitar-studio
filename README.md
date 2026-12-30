@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.3). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.4). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.4
+
+- Neuer Bereich „Mein Lernstand“: besuchte und abgeschlossene Lektionen, letzte besuchte Lektion, Übungsprotokoll und Lernziele/Übungsplan geräteübergreifend synchronisieren.
+- Private Single-User-API für Praim (FastAPI, SQLite, Bearer-Zugangsschlüssel, HTTPS-Reverse-Proxy); Konfiguration je Browser. Ohne Konfiguration bleibt der Lernstand lokal.
+- Offline-Änderungen werden in einer lokalen Warteschlange gehalten; einzelne Abschlussmarkierungen werden synchronisiert, Übungseinträge mit eindeutigen IDs zusammengeführt und bei erneuter Verbindung idempotent übertragen. Die zuletzt auf dem Server eingegangene Änderung derselben Lektion/Einstellung gewinnt. Kein automatischer Upload von Noten, Repertoire-Dateien oder Audio. Trainerstatistiken, Geräteinstellungen und Passagen bleiben vorerst lokal.
+- Installation, HTTPS und Backup: siehe [server/README.md](server/README.md). Kein Zugangsschlüssel und keine Datenbank im Repository.
 
 ## Version 1.3
 

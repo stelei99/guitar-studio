@@ -1,0 +1,59 @@
+# Guitar Studio – private Synchronisierungs-API (Praim)
+
+Die öffentliche GitHub-Pages-Webseite enthält ausschließlich Kurscode. Private Lernstände liegen in einer SQLite-Datenbank auf dem Praim. Die API hat ein persönliches Profil und einen lokal erzeugten, zufälligen Zugangsschlüssel; kein öffentlicher Registrierungsdienst.
+
+## Installation auf dem Praim (Linux, Python 3.10+)
+
+Vorher sicherstellen, dass TCP-Port 8894 auf dem Praim frei ist. Es wird nur an 127.0.0.1 gebunden, nicht direkt im Internet freigegeben.
+
+```bash
+ss -ltn | grep ':8894' || true
+# Falls der Port bereits belegt ist, erst dessen Nutzung klären.
+git clone https://github.com/stelei99/guitar-studio.git ~/guitar-studio
+cd ~/guitar-studio
+bash server/install.sh
+curl -fsS http://127.0.0.1:8894/health
+```
+
+Falls das Repository bereits existiert, statt des Klonens `cd ~/guitar-studio && git pull --ff-only` ausführen. Erforderlich sind Python venv/pip und systemd. Der Installer erstellt ~/guitar-studio-api, eine virtuelle Umgebung und zwei getrennte systemd-Benutzerdienste. Er lässt vorhandene Anwendungen und den Reverse-Proxy unverändert. Für automatischen Start auch ohne Benutzeranmeldung gegebenenfalls einmal `sudo loginctl enable-linger "$USER"` ausführen.
+
+## HTTPS-Reverse-Proxy
+
+Verwende die vorhandene HTTPS-Infrastruktur. Beispiel für Nginx innerhalb eines bereits bestehenden TLS-Serverblocks, falls eine Unteradresse gewünscht ist:
+
+```nginx
+location /guitar-studio-api/ {
+    proxy_pass http://127.0.0.1:8894/;
+    proxy_set_header Host $host;
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header X-Forwarded-Proto https;
+    client_max_body_size 512k;
+}
+```
+
+Den tatsächlichen Proxy und die Domain zuerst prüfen; keine bestehende Konfiguration ersetzen. Bei einer eigenen Subdomain kann der Proxy direkt auf den lokalen Port zeigen. Der Proxy muss HTTPS und POST/OPTIONS unterstützen, darf den Authorization-Header nicht protokollieren und Antworten der API nicht cachen. Für eine andere Frontend-Origin muss GS_ORIGIN in der Service-Konfiguration angepasst werden (nur Origin, kein URL-Pfad). Keinen unverschlüsselten Port nach außen öffnen.
+
+Prüfe die tatsächliche HTTPS-Adresse mit angehängtem /health. Die API antwortet mit {"ok":true,"version":1}, ohne Geheimnisse auszugeben.
+
+## Geräte verbinden
+
+Zugangsschlüssel ausschließlich lokal auf dem Praim anzeigen:
+
+```bash
+sed -n 's/^GS_TOKEN=//p' ~/guitar-studio-api/.env
+```
+
+In Guitar Studio unter „Mein Lernstand“ die HTTPS-Basisadresse (ohne /health oder /v1/sync) und den Schlüssel eingeben; auf jedem Gerät dieselben Daten. Der Schlüssel wird im Browser lokal gespeichert, daher nur auf eigenen, vertrauenswürdigen Geräten anmelden. Niemals den Schlüssel im Chat, GitHub oder öffentlichen URLs veröffentlichen. Bei Verlust einen neuen Schlüssel in der privaten .env-Datei erzeugen und den API-Dienst neu starten.
+
+Bestehende Lernstände werden bei der ersten Verbindung zusammengeführt. Bei einer bereits gespeicherten Abschlussmarkierung hat der Server Vorrang vor der erstmaligen Übernahme; nach der Verbindung werden Änderungen einzeln übertragen, einschließlich Rückgängig. Gleichzeitige Änderungen derselben Einstellung oder Abschlussmarkierung werden in Server-Eingangsreihenfolge aufgelöst. Neue Übungsprotokolle erhalten eigene IDs; identische ältere Einträge ohne IDs werden beim Import anhand Inhalt und Auftretensnummer dedupliziert. Lernstandsänderungen werden bei offline ausgeführten Übungen lokal gespeichert. Das Browserfenster muss zur späteren Übertragung wieder geöffnet werden.
+
+## Daten und Backup
+
+- Daten: ~/guitar-studio-api/data/studio.sqlite3
+- Schlüssel: ~/guitar-studio-api/.env (Dateirechte 0600)
+- Backup: ~/guitar-studio-api/data/backups (täglich, letzte 30 Sicherungen, konsistente SQLite-Backup-API)
+- Status: systemctl --user status guitar-studio-api.service guitar-studio-backup.timer
+- Logs: journalctl --user -u guitar-studio-api.service -n 50 --no-pager
+- Manuelles Backup: systemctl --user start guitar-studio-backup.service
+
+Die Datenbank und der Schlüssel gehören nicht in GitHub. Eine zusätzliche externe Sicherung schützt gegen den Ausfall des Praim. Die lokale API wurde mit automatisierten Tests geprüft, die tatsächliche HTTPS-Verbindung muss auf deinem Praim eingerichtet und getestet werden.
