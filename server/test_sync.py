@@ -70,6 +70,30 @@ class SyncTest(unittest.TestCase):
         payload["metadata"]["name"]="../bad.gp5"
         self.assertEqual(self.client.post("/v1/songs",json=payload,headers=self.headers).status_code,400)
 
+    def test_song_genres(self):
+        import base64
+        meta=dict(name="Study.musicxml",title="Original",artist="",bars=4,passages=[],speed=80,notes="",favorite=False)
+        payload=dict(metadata=meta,bytes=base64.b64encode(b"original-test-fixture").decode())
+        r=self.client.post("/v1/songs",json=payload,headers=self.headers)
+        self.assertEqual(r.status_code,200,r.text)
+        song=r.json()["song"]
+        self.assertEqual(song["metadata"]["genre"],"unassigned")
+        sid=song["id"]
+        url="/v1/songs/"+sid+"/meta"
+        r=self.client.post(url,json=dict(metadata=dict(meta,genre="blues"),revision=1),headers=self.headers)
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()["song"]["metadata"]["genre"],"blues")
+        r=self.client.post(url,json=dict(metadata=dict(meta,speed=90),revision=2),headers=self.headers)
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()["song"]["metadata"]["genre"],"blues")
+        for genre in ("unknown",[],None):
+            self.assertEqual(self.client.post(url,json=dict(metadata=dict(meta,genre=genre),revision=3),headers=self.headers).status_code,400)
+        self.assertEqual(self.client.post(url,json=dict(metadata=dict(meta,genre="rock"),revision=2),headers=self.headers).status_code,409)
+        result=self.client.get("/v1/songs",headers=self.headers).json()
+        self.assertIn("genres-v1",result["features"])
+        self.assertEqual(result["songs"][0]["metadata"]["genre"],"blues")
+        self.assertEqual(result["songs"][0]["metadata"]["speed"],90)
+
     def test_legacy_and_ear(self):
         r=self.send(self.op("old","done:b1",True))
         self.assertTrue(r["records"]["done:b1"]);self.assertIn("legacy-ids",r["features"])

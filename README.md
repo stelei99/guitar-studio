@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.2). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.3). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,12 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.3 – Repertoire nach Musikrichtungen
+
+- Ein Musikstil pro Stück, vom Blues über Classic Rock bis Klassik und Fingerstyle. Vorhandene Stücke bleiben zunächst „Nicht zugeordnet“.
+- Gemeinsamer Musikrichtungs-, Titel-/Künstler- und Favoritenfilter für lokale Stücke und die private Praim-Bibliothek.
+- Musikrichtung unter „Mein Stück“ wählen und lokal speichern oder ausdrücklich auf dem Praim sichern. API v4 synchronisiert die zusätzliche Metadatenangabe; ältere Clients können weiterhin sichern, ohne gespeicherte Kategorien zu löschen. Mit älterer API bleibt die Musikrichtung zunächst lokal.
 
 ## Version 2.2 – Aufnahmestudio
 

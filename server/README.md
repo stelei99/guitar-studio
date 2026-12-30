@@ -88,3 +88,17 @@ Erwartet: {"ok":true,"version":3}. Es sind keine neuen Python-Abhängigkeiten, k
 Die private Songbibliothek akzeptiert nur explizite authentifizierte Uploads der vorhandenen Notendateien (max. 30 MiB pro Datei, 100 Stücke / 250 MiB gesamt). Speicherung in der bestehenden SQLite-Datenbank, private Downloads ausschließlich über den authentifizierten HTTPS-Endpunkt. Ein SHA-256-Inhaltsbezug erkennt Duplikate und prüft Downloads. Notizen, Tempo, Favoriten und benannte Passagen werden auf ausdrückliches Sichern übertragen; bei Versionskonflikten wird nicht überschrieben. Beim Laden einer Serverfassung werden lokale Änderungen nur nach Bestätigung ersetzt. Audioaufnahmen bleiben lokal im Browser.
 
 Die tägliche SQLite-Sicherung umfasst auch die privaten Songs; bei vielen großen Dateien auf ausreichend Speicher für die 30 Sicherungen achten. Schlüssel, Datenbank, Songdateien und Audio niemals in GitHub ablegen.
+
+
+## Update auf API-Version 4 (Guitar Studio 2.3)
+
+```bash
+cd ~/guitar-studio
+git pull --ff-only
+install -m 600 server/app.py ~/guitar-studio-api/app.py
+systemctl --user restart guitar-studio-api.service
+sleep 2
+curl -fsS http://127.0.0.1:8894/health
+```
+
+Erwartet: {"ok":true,"version":4}. Keine Schemaänderung und keine neuen Abhängigkeiten. Die Musikrichtung wird in den bestehenden Song-Metadaten gespeichert; vorhandene Stücke sind „Nicht zugeordnet“. Ältere Clients dürfen die Musikrichtung beim Aktualisieren auslassen; der Server erhält dann die bestehende Zuordnung. Datenbank, Schlüssel und Proxy bleiben unverändert.

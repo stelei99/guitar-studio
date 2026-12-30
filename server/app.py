@@ -93,7 +93,7 @@ def sync(ops):
             raise HTTPException(413,"Record limit")
         records = {k:json.loads(v) for k,v in conn.execute("SELECT key,value FROM records ORDER BY key")}
         conn.commit()
-        return {"records": records, "ack": [op["id"] for op in ops], "features": ["skills-v1","legacy-ids","songs-v1","ear-v1"]}
+        return {"records": records, "ack": [op["id"] for op in ops], "features": ["skills-v1","legacy-ids","songs-v1","ear-v1","genres-v1"]}
     except Exception:
         conn.rollback()
         raise
@@ -102,7 +102,7 @@ def sync(ops):
 
 @app.get("/health")
 def health():
-    return {"ok": bool(len(TOKEN) >= 32), "version": 3}
+    return {"ok": bool(len(TOKEN) >= 32), "version": 4}
 
 @app.post("/v1/sync")
 async def sync_endpoint(request: Request):
@@ -151,9 +151,14 @@ def song_id(value):
         raise HTTPException(400,"Invalid song ID")
     return value
 
+SONG_GENRES = {"unassigned","blues","classicRock","rock","hardRock","metal","classical","fingerstyle","pop","jazz","folk","country","latin","film","other"}
+
 def song_meta(meta):
-    if not isinstance(meta,dict) or set(meta)!={"name","title","artist","bars","passages","speed","notes","favorite"}:
+    required={"name","title","artist","bars","passages","speed","notes","favorite"}
+    if not isinstance(meta,dict) or set(meta) not in (required,required|{"genre"}):
         raise HTTPException(400,"Invalid metadata")
+    if "genre" in meta and (not isinstance(meta["genre"],str) or meta["genre"] not in SONG_GENRES):
+        raise HTTPException(400,"Invalid genre")
     for field,maxlen in (("name",250),("title",250),("artist",250),("notes",4000)):
         if not isinstance(meta[field],str) or len(meta[field])>maxlen:
             raise HTTPException(400,"Invalid metadata text")
@@ -175,14 +180,16 @@ def song_meta(meta):
     return meta
 
 def song_info(row):
-    return {"id":row[0],"metadata":json.loads(row[1]),"size":row[2],"revision":row[3]}
+    metadata=json.loads(row[1])
+    metadata.setdefault("genre","unassigned")
+    return {"id":row[0],"metadata":metadata,"size":row[2],"revision":row[3]}
 
 @app.get("/v1/songs")
 def song_list(request: Request):
     authorize(request)
     with connect() as db:
         data=[song_info(row) for row in db.execute("SELECT id,metadata,length(data),revision FROM songs ORDER BY id")]
-    return JSONResponse({"songs":data},headers={"Cache-Control":"no-store"})
+    return JSONResponse({"songs":data,"features":["genres-v1"]},headers={"Cache-Control":"no-store"})
 
 @app.post("/v1/songs")
 async def song_upload(request: Request):
@@ -191,6 +198,7 @@ async def song_upload(request: Request):
     if not isinstance(payload,dict) or set(payload)!={"metadata","bytes"} or not isinstance(payload["bytes"],str):
         raise HTTPException(400,"Invalid upload")
     meta=song_meta(payload["metadata"])
+    meta.setdefault("genre","unassigned")
     try:
         data=base64.b64decode(payload["bytes"],validate=True)
     except (ValueError,TypeError):
@@ -228,6 +236,11 @@ async def song_update(id: str,request:Request):
     meta=song_meta(payload["metadata"])
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
+        if "genre" not in meta:
+            previous=db.execute("SELECT metadata FROM songs WHERE id=? AND revision=?",(id,payload["revision"])).fetchone()
+            if not previous:
+                raise HTTPException(409,"Song changed on another device; reload before saving")
+            meta["genre"]=json.loads(previous[0]).get("genre","unassigned")
         cur=db.execute("UPDATE songs SET metadata=?,revision=revision+1 WHERE id=? AND revision=?",(json.dumps(meta,ensure_ascii=False),id,payload["revision"]))
         if cur.rowcount!=1:
             raise HTTPException(409,"Song changed on another device; reload before saving")
