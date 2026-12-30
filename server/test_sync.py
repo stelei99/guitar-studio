@@ -38,6 +38,15 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(cors.headers.get("access-control-allow-origin"),"https://stelei99.github.io")
         other=self.client.options("/v1/sync",headers={"Origin":"https://evil.example","Access-Control-Request-Method":"POST"})
         self.assertNotIn("access-control-allow-origin",other.headers)
+    def test_skill_records(self):
+        skill = dict(mode="octave",pc=4,s=1,f=0,correct=1,total=1,bpm=None,at="2026-12-30T12:00:00.000Z")
+        op = self.op("skill.one","skill:one",skill,True)
+        result = self.send(op)
+        self.assertIn("skills-v1",result["features"])
+        self.assertEqual(self.send(op)["records"]["skill:one"],skill)
+        bad = dict(skill,correct=2,total=1)
+        self.assertEqual(self.client.post("/v1/sync",headers=self.headers,json={"ops":[self.op("wrong","skill:bad",bad)]}).status_code,400)
+        self.assertEqual(self.send()["records"]["skill:one"],skill)
     def test_history_union(self):
         for id in ["one","two"]:
             self.send(self.op(id,"history:"+id,dict(id="free",date="2026-12-30",minutes=20,rating="solid")))

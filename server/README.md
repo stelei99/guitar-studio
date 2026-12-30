@@ -33,7 +33,7 @@ location /guitar-studio-api/ {
 
 Den tatsächlichen Proxy und die Domain zuerst prüfen; keine bestehende Konfiguration ersetzen. Bei einer eigenen Subdomain kann der Proxy direkt auf den lokalen Port zeigen. Der Proxy muss HTTPS und POST/OPTIONS unterstützen, darf den Authorization-Header nicht protokollieren und Antworten der API nicht cachen. Für eine andere Frontend-Origin muss GS_ORIGIN in der Service-Konfiguration angepasst werden (nur Origin, kein URL-Pfad). Keinen unverschlüsselten Port nach außen öffnen.
 
-Prüfe die tatsächliche HTTPS-Adresse mit angehängtem /health. Die API antwortet mit {"ok":true,"version":1}, ohne Geheimnisse auszugeben.
+Prüfe die tatsächliche HTTPS-Adresse mit angehängtem /health. Die API antwortet mit {"ok":true,"version":2}, ohne Geheimnisse auszugeben.
 
 ## Geräte verbinden
 
@@ -57,3 +57,17 @@ Bestehende Lernstände werden bei der ersten Verbindung zusammengeführt. Bei ei
 - Manuelles Backup: systemctl --user start guitar-studio-backup.service
 
 Die Datenbank und der Schlüssel gehören nicht in GitHub. Eine zusätzliche externe Sicherung schützt gegen den Ausfall des Praim. Die lokale API wurde mit automatisierten Tests geprüft, die tatsächliche HTTPS-Verbindung muss auf deinem Praim eingerichtet und getestet werden.
+
+## Update von Version 1 auf Version 2 (Guitar Studio 1.5)
+
+Bei bestehender Installation genügen diese Befehle auf dem Praim:
+
+```bash
+cd ~/guitar-studio
+git pull --ff-only
+install -m 600 server/app.py ~/guitar-studio-api/app.py
+systemctl --user restart guitar-studio-api.service
+curl -fsS http://127.0.0.1:8894/health
+```
+
+Erwartet: {"ok":true,"version":2}. Bestehende Datenbank, Zugangsschlüssel, Tailscale- und Caddy-Konfiguration bleiben unverändert. Die API meldet die Fähigkeit skills-v1; neue Browser senden Trainingsereignisse erst nach dieser Erkennung. Die alte Kurssynchronisierung bleibt kompatibel. Trainingsereignisse sind unveränderlich und werden über ihre IDs dedupliziert. Obergrenze: 15.000 Trainingsereignisse auf dem Server, weitere Daten bleiben lokal; unabhängig davon werden Kursänderungen weiterhin zuerst übertragen.

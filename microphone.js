@@ -156,7 +156,7 @@ function micAdvance(skip=false){
  if(skip){micSession.skips++;micSession.state=micPracticeState();if(micReadings.length){const p=micPitch(micReadings.at(-1),micPrefs.a);micSession.state.locked=p?.midi??null}}
  else micSession.correct++;
  micSession.index++;if(micSession.index>=micSession.targets.length)micSession.finished=true;
- micPracticeRender();if(micSession.finished){micText('micFeedback','Training abgeschlossen. '+micSession.correct+' richtige Töne.');micEl('micFeedback').dataset.state='good'}
+ micPracticeRender();if(micSession.finished){if(typeof gsSkillAdd==='function')gsSkillAdd({mode:'pitch',correct:micSession.correct,total:micSession.correct+micSession.wrong+micSession.skips});micText('micFeedback','Training abgeschlossen. '+micSession.correct+' richtige Töne.');micEl('micFeedback').dataset.state='good'}
 }
 function micRenderPositions(midi){
  const e=micEl('micDetectedPositions');if(!e)return;const positions=micPositions(midi,micTunings[micPrefs.tuning],micPrefs.frets);

@@ -1,9 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1],els=new Map(),storage=new Map();let captured='';
-const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',value:'',checked:false,style:{},dataset:{},click(){}});return els.get(id)};
-const ctx={document:{querySelector:el,getElementById:el,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({click(){}})},window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console,clearTimeout(){},setTimeout(){},Blob:class{constructor(parts){captured=parts.join('')}},URL:{createObjectURL:()=>'',revokeObjectURL(){}}};
+const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',value:'',checked:false,style:{setProperty(){}},dataset:{},click(){}});return els.get(id)};
+const ctx={crypto:require('node:crypto').webcrypto,document:{querySelector:el,getElementById:el,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({click(){}})},window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console,clearTimeout(){},setTimeout(){},Blob:class{constructor(parts){captured=parts.join('')}},URL:{createObjectURL:()=>'',revokeObjectURL(){}}};
 vm.createContext(ctx);
-for(const file of ['curriculum.js','study.js','theory.js','microphone.js','repertoire.js','course-player.js','rhythm.js','sync.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
+for(const file of ['curriculum.js','study.js','theory.js','microphone.js','repertoire.js','course-player.js','rhythm.js','sync.js','adaptive.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
 vm.runInContext('courseMountPlayer=()=>{}',ctx);
 vm.runInContext(inline.slice(0,inline.lastIndexOf(" document.addEventListener('click'")),ctx);
 const lessons=vm.runInContext('all.map(l=>l.id)',ctx);
@@ -14,4 +14,21 @@ vm.runInContext('theoryPage()',ctx);assert(el('#content').innerHTML.includes('To
 vm.runInContext('microphonePage()',ctx);assert(el('#content').innerHTML.includes('Mikrofon starten'));vm.runInContext("micPrefs.mode='practice';micNewSession();micRenderPage()",ctx);assert(el('#content').innerHTML.includes('Mitspieltrainer'));
 vm.runInContext('rhythmPage()',ctx);assert(el('#content').innerHTML.includes('Rhythmustrainer'));assert(el('#content').innerHTML.includes('data-rhythm-slot'));
 vm.runInContext('gsSyncPage()',ctx);assert(el('#content').innerHTML.includes('Geräte synchronisieren'));
+for(const m of ['find','name','stringFind','allNotes','octave','interval','chordQuiz','scaleQuiz']){ctx.m=m;vm.runInContext("trainPrefs.mode=m;trainPrefs.position='basic';trainPage()",ctx);assert(el('#trainTabs').innerHTML.includes(m));assert(el('#trainBoard').innerHTML.includes('fret-cell'));assert(vm.runInContext('!!trainQuestion',ctx),m)}
+vm.runInContext(`
+trainSound=()=>{};trainPrefs.mode='name';trainPrefs.position='basic';trainNew();
+const expected=trainQuestion.pc;trainAnswer((expected+1)%12);trainAnswer(expected);
+if(Object.values(gsSkillData()).length!==1||Object.values(gsSkillData())[0].correct!==0)throw Error('wrong first attempt counted only once');
+trainNew();trainAnswer(trainQuestion.pc);
+if(Object.values(gsSkillData()).length!==2)throw Error('second question counted');
+for(const m of ['stringFind','octave','interval','allNotes','chordQuiz','scaleQuiz']){
+ trainPrefs.mode=m;trainNew();const q=trainQuestion;
+ const candidates=trainAllPositions();
+ const positions=m==='stringFind'?[candidates.find(x=>x.s===q.s&&x.pc===q.pc)]:m==='allNotes'?q.positions.map(k=>candidates.find(x=>gsPosKey(x)===k)):m==='chordQuiz'||m==='scaleQuiz'?q.tones.map(pc=>candidates.find(x=>x.pc===pc)):[candidates.find(x=>gsPosKey(x)===q.positions[0])];
+ for(const p of positions)trainClick({dataset:{trainS:p.s,trainF:p.f,trainPc:p.pc,trainMidi:p.midi}});
+ if(!trainSolved)throw Error('not solved: '+m);
+}
+if(Object.values(gsSkillData()).length!==8)throw Error('one result each');
+`,ctx);
+vm.runInContext('gsSkillPage()',ctx);assert(el('#content').innerHTML.includes('Adaptives Training'));
 console.log('PASS: all '+lessons.length+' lesson pages render score markup and export MusicXML; home, study plan and theory links render');

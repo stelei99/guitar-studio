@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.4). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.5). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.5
+
+- Acht Griffbrett-Quizformen: Ton finden, Ton benennen, Ton auf einer bestimmten Saite, alle Tonpositionen, exakte Oktaven auf einer anderen Saite, Intervalle (Tonklassen), Akkordtöne und Tonleitertöne. Die bestehenden Akkord- und Tonleiterkarten bleiben erhalten.
+- Option „Schwächen gezielt wiederholen“: gewichtete Auswahl nach jüngsten Fehlern und wenig geübten Tönen/Saiten/Positionen. Die persönliche Übersicht zeigt die Leistung und empfiehlt eine Übung. Mehrteilige Aufgaben zählen als eine Frage, bei einem Fehler oder Lösungsanzeige gilt die erste Runde als nicht korrekt.
+- Neue Leistungsdaten für Griffbrett, Rhythmus und Tonhöhe, einschließlich beobachtetem Tempo. Historische aggregierte Trainerwerte bleiben lokal erhalten, werden jedoch nicht rückwirkend in die neue Einzelstatistik umgerechnet. Die Übersicht basiert auf den 250 jüngsten Ergebnissen.
+- Trainingsergebnisse werden als unveränderliche Ereignisse lokal gespeichert und mit einer aktualisierten Praim-API (Version 2) zusammengeführt. Bei alter API läuft die bisherige Kurssynchronisierung weiter, Trainingsergebnisse bleiben lokal, bis das Update erfolgt. Das Backend akzeptiert bis zu 15.000 Trainingsergebnisse; bei Erreichen der Grenze bleiben weitere Ergebnisse lokal. Keine Audio-/Notendateien werden synchronisiert.
 
 ## Version 1.4
 

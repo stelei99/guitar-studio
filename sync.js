@@ -65,14 +65,14 @@ function gsSyncDrawStatus(){
 async function gsSyncRun(){
  if(gsSyncBusy)return;const config=gsSyncSettings();if(!config)return;
  gsSyncBusy=true;gsSyncStatus='Synchronisiere …';gsSyncDrawStatus();
- let timeout,controller;
+ let timeout,controller,serverData;
  try{
   do{
    const pending=gsSyncPending().slice(0,200);controller=new AbortController();timeout=setTimeout(()=>controller.abort(),15000);
    const response=await fetch(config.endpoint+'/v1/sync',{method:'POST',headers:{'Authorization':'Bearer '+config.token,'Content-Type':'application/json'},body:JSON.stringify({ops:pending}),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
    clearTimeout(timeout);
    if(!response.ok)throw Error(response.status===401?'Zugangsschlüssel abgelehnt. Bitte prüfen.':'Serverfehler ('+response.status+').');
-   const data=await response.json();
+   const data=await response.json();serverData=data;
    if(!data.records||typeof data.records!=='object'||Array.isArray(data.records)||!Array.isArray(data.ack)||pending.some(op=>!data.ack.includes(op.id)))throw Error('Ungültige Serverantwort.');
    const latest=gsSyncSettings();if(!latest||latest.endpoint!==config.endpoint||latest.token!==config.token)throw Error('Verbindung geändert.');
    // Apply before removing acknowledgements: a crash can safely retry idempotent operations.
@@ -82,6 +82,23 @@ async function gsSyncRun(){
    if(!remaining.length)break;
   }while(true);
   gsRawSet('sync-last',new Date().toISOString());gsSyncStatus='Synchronisiert · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  if(typeof gsSkillMerge==='function'&&serverData?.features?.includes('skills-v1')){
+   try{
+    gsSkillMerge(serverData.records);
+    // Skill events are immutable and retried separately from the course queue.
+    let records=serverData.records;
+    while(true){
+     const skillOps=gsSkillMissing(records).slice(0,200);if(!skillOps.length)break;
+     controller=new AbortController();timeout=setTimeout(()=>controller.abort(),15000);
+     const result=await fetch(config.endpoint+'/v1/sync',{method:'POST',headers:{'Authorization':'Bearer '+config.token,'Content-Type':'application/json'},body:JSON.stringify({ops:skillOps}),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+     clearTimeout(timeout);if(!result.ok)throw Error('Training: HTTP '+result.status);
+     const payload=await result.json();if(!payload.records||!Array.isArray(payload.ack)||skillOps.some(op=>!payload.ack.includes(op.id)||!Object.hasOwn(payload.records,op.key)))throw Error('Training: ungültige Antwort');
+     records=payload.records;gsSkillMerge(records);
+    }
+    gsSyncStatus+=' · Training synchronisiert';
+   }catch{gsSyncStatus+=' · Training lokal (erneuter Versuch folgt)'}
+  }else if(typeof gsSkillMerge==='function'){gsSyncStatus+=' · Trainingsdaten lokal (Praim-Update nötig)'}
+
  }catch(e){gsSyncStatus='Lokal gespeichert · '+(e.name==='AbortError'?'Zeitüberschreitung':e.message==='Failed to fetch'?'Praim nicht erreichbar':e.message||'Verbindung fehlgeschlagen');}
  finally{clearTimeout(timeout);gsSyncBusy=false;gsSyncDrawStatus()}
 }
