@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.3). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.4). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.4 – Freie Musikbibliothek
+
+- 70 direkt abspielbare, kurze Studien: 30 Klassik (2 historische Sor-Etüden und 28 Originalminiaturen), je 10 originale Blues-, Fingerstyle-, Folk- und Rockstudien. Je 35 Einsteiger- und Aufbaustücke. Die Miniaturen sind bewusst kurze Lernstücke, keine Arrangements bekannter Titel.
+- Historische Quelle: Fernando Sor, Op. 60, Nr. 1 und 3, Paris chez l’auteur ca. 1837, IMSLP #836891, gedruckte Seiten 2–3. Eigene Transkription mit neuen Fingersätzen und ausgeschriebenen Wiederholungen; keine moderne Ausgabe übernommen. Quellennachweise im Player.
+- Noten und TAB, Gitarrenklang, Tempo, Taktloops, Schrittmodus und Übungsstudio über den vorhandenen alphaTab-Player. Filter nach Stil, Niveau, Lernstatus und Titel/Künstler. Externe Notenarchive sind verlinkt, nicht automatisch importiert.
+- Übungsminuten und Selbsteinschätzung werden über die bestehenden Synchronisierungsdatensätze (IDs q01–q70) gespeichert; lokale Übungspassagen bleiben auf dem jeweiligen Gerät. Kein Serverupdate erforderlich, wenn die Praim-API bereits läuft. Keine privaten Noten werden öffentlich gespeichert.
 
 ## Version 2.3 – Repertoire nach Musikrichtungen
 

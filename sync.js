@@ -52,7 +52,7 @@ function gsSyncApply(records){
  gsRawSet('done',completed);gsRawSet('visited',visited);gsRawSet('studyHistory',history);
  for(const k of ['studyPrefs','path'])if(Object.hasOwn(records,'pref:'+k))gsRawSet(k,records['pref:'+k]);
  if(gsLessonId(records.lastLesson)&&(legacy||gsRawGet('lastLesson','').length!==2))gsRawSet('lastLesson',records.lastLesson);
- done=completed;progress();
+ done=completed;progress();if(typeof gsFreeDrawProgress==='function')gsFreeDrawProgress();
  // Do not restart a score, microphone exercise or unsaved form during synchronization.
  document.querySelectorAll('.lesson[data-open]').forEach(b=>{const mark=b.lastElementChild;if(mark)mark.textContent=done.includes(b.dataset.open)?'✓':'→'});
  const complete=document.getElementById('complete');if(complete&&current)complete.textContent=done.includes(current.id)?'✓ Abgeschlossen · Rückgängig':'✓ Übung abgeschlossen';

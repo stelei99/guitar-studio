@@ -19,7 +19,7 @@ function courseTechnique(lessonId,bar,index,raw,engine,beat){
 }
 function courseBuildScore(lesson,courseId,engine,program=courseDefaultSound(courseId),options={}){
  const m=engine.model,score=new m.Score(),settings=new engine.Settings();
- score.title=lesson.name;score.artist='Guitar Studio';score.addTrack(new m.Track());
+ score.title=lesson.name;score.artist=lesson.artist||'Guitar Studio';score.addTrack(new m.Track());
  const track=score.tracks[0];track.name=courseSounds.find(s=>s.id===program)?.name||'Gitarre';track.shortName='Git.';track.playbackInfo.program=program;track.playbackInfo.primaryChannel=0;track.playbackInfo.secondaryChannel=1;track.playbackInfo.volume=12;track.ensureStaveCount(1);
  const staff=track.staves[0];staff.stringTuning.tunings=[64,59,55,50,45,40];staff.stringTuning.isStandard=true;staff.showStandardNotation=true;staff.showTablature=true;staff.displayTranspositionPitch=-12;
  const durations={.5:m.Duration.Eighth,1:m.Duration.Quarter,2:m.Duration.Half,4:m.Duration.Whole};
