@@ -3,7 +3,7 @@ const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.
 const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',value:'',checked:false,style:{setProperty(){}},dataset:{},click(){}});return els.get(id)};
 const ctx={crypto:require('node:crypto').webcrypto,document:{querySelector:el,getElementById:el,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({click(){}})},window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console,clearTimeout(){},setTimeout(){},Blob:class{constructor(parts){captured=parts.join('')}},URL:{createObjectURL:()=>'',revokeObjectURL(){}}};
 vm.createContext(ctx);
-for(const file of ['curriculum.js','study.js','theory.js','microphone.js','repertoire.js','course-player.js','rhythm.js','sync.js','adaptive.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
+for(const file of ['curriculum.js','study.js','theory.js','microphone.js','repertoire.js','course-player.js','rhythm.js','sync.js','adaptive.js','improvisation.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
 vm.runInContext('courseMountPlayer=()=>{}',ctx);
 vm.runInContext(inline.slice(0,inline.lastIndexOf(" document.addEventListener('click'")),ctx);
 const lessons=vm.runInContext('all.map(l=>l.id)',ctx);
@@ -31,4 +31,5 @@ for(const m of ['stringFind','octave','interval','allNotes','chordQuiz','scaleQu
 if(Object.values(gsSkillData()).length!==8)throw Error('one result each');
 `,ctx);
 vm.runInContext('gsSkillPage()',ctx);assert(el('#content').innerHTML.includes('Adaptives Training'));
+vm.runInContext('impPage()',ctx);assert(el('#content').innerHTML.includes('Improvisationsstudio'));assert(el('impMeasures').innerHTML.includes('Takt 12'));assert(el('impBoard').innerHTML.includes('data-imp-midi'));
 console.log('PASS: all '+lessons.length+' lesson pages render score markup and export MusicXML; home, study plan and theory links render');

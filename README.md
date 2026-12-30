@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.5). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 1.6). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 1.6
+
+- Improvisationsstudio mit drei 12-Takt-Bluesformen (Standard, Quick Change, Moll-Blues), allen 12 Tonarten, 40–180 BPM, vier Schlägen Vorzähler und optionaler Endlosschleife.
+- Eigenständige, synthetisch erzeugte Übungsbegleitung (Bass, Akkorde/Arpeggio, Schlagzeug) im Shuffle, geraden Achteln oder Fingerstyle. Einzelne Spuren ein-/ausschaltbar; Gesamtlautstärke während der Wiedergabe regelbar. Bei Tabwechsel oder Verlassen des Studios stoppt die Wiedergabe.
+- Akkordfolge und Takt-/Zählanzeige folgen derselben Web-Audio-Uhr wie die Musik. Interaktives Griffbrett mit fünf verschiebbaren Boxen bzw. ganzem Hals, Dur-/Moll-Pentatonik, Blues-Tonleiter und aktuellen Akkord-Zielnoten. Gitarrentyp und Bundzahl einstellbar. Standardstimmung.
+- Vier Übungsziele: freie Improvisation, Grundtöne, Terzen/Septimen und Zwei-Takt-Phrasen mit Pausen. Allgemeine Blues-Schemata, keine nachgebildeten Songs. Begleitung ist synthetisch; es gibt keine automatische Beurteilung einer improvisierten Melodie. Einstellungen bleiben lokal, bestehende Praim-Synchronisierung unverändert.
 
 ## Version 1.5
 
