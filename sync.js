@@ -55,7 +55,7 @@ function gsSyncApply(records){
  done=completed;progress();if(typeof gsFreeDrawProgress==='function')gsFreeDrawProgress();
  // Do not restart a score, microphone exercise or unsaved form during synchronization.
  document.querySelectorAll('.lesson[data-open]').forEach(b=>{const mark=b.lastElementChild;if(mark)mark.textContent=done.includes(b.dataset.open)?'✓':'→'});
- const complete=document.getElementById('complete');if(complete&&current)complete.textContent=done.includes(current.id)?'✓ Abgeschlossen · Rückgängig':'✓ Übung abgeschlossen';
+ const complete=document.getElementById('complete');if(complete&&current)complete.textContent=done.includes(current.id)?'✓ Abgeschlossen · Rückgängig':'✓ Übung abgeschlossen';if(typeof gsRefreshCourseMarkers==='function')gsRefreshCourseMarkers();
  if(page==='home'&&(oldDone!==JSON.stringify(completed)||oldHistory!==JSON.stringify(history)||oldPrefs!==JSON.stringify(gsRawGet('studyPrefs',null))||oldPath!==gsRawGet('path',null)))home();
 }
 function gsSyncDrawStatus(){

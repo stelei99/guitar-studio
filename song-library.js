@@ -15,13 +15,14 @@ function gsSongGenreBadge(item){return '<span class="song-genre">'+esc(gsSongGen
 function gsSongVisible(item){return gsSongMatches(item,gsSongFilter.genre,gsSongFilter.query,gsSongFilter.favorites)}
 
 function gsSongEl(id){return document.getElementById(id)}
-function gsSongStatus(text){gsSongMessage=text;const el=gsSongEl('gsSongStatus');if(el)el.textContent=text}
+function gsSongStatus(text){gsSongMessage=text;for(const id of ['gsSongStatus','gsSongDetailStatus']){const el=gsSongEl(id);if(el)el.textContent=text}}
 function gsSongMeta(item,includeGenre=true){
  return {name:String(item.name||'').slice(0,250),title:String(item.title||item.name||'').slice(0,250),artist:String(item.artist||'').slice(0,250),bars:Number(item.bars)||1,passages:(item.passages||[]).slice(0,100).map(p=>({name:String(p.name||'').slice(0,150),a:Number(p.a),b:Number(p.b),speed:Number(p.speed),track:String(p.track),loop:!!p.loop})),speed:Math.max(25,Math.min(150,Math.round(Number(item.speed)||100))),notes:String(item.notes||'').slice(0,4000),favorite:!!item.favorite,...(includeGenre?{genre:gsSongGenre(item.genre)}:{})};
 }
 function gsSongRemoteMarkup(){
- return '<div class="panel"><div class="row space"><h2>Private Songbibliothek auf dem Praim</h2><button id="gsSongRefresh">↻ Aktualisieren</button></div><p class="small">Übertrage nur deine eigenen oder rechtmäßig zugänglichen Dateien. Die Übertragung erfolgt ausdrücklich per „Auf Praim sichern“ an deinen privaten Server. Maximal 30 MB pro Datei. Lokal geladene Stücke bleiben auch offline verfügbar.</p><div id="gsSongStatus" class="mic-status" role="status">'+esc(gsSongMessage)+'</div><div id="gsSongList"></div></div><div class="panel" id="gsSongDetails" hidden></div>';
+ return '<div class="panel"><div class="row space"><h2>Private Songbibliothek auf dem Praim</h2><button id="gsSongRefresh">↻ Aktualisieren</button></div><p class="small">Übertrage nur deine eigenen oder rechtmäßig zugänglichen Dateien. Die Übertragung erfolgt ausdrücklich per „Auf Praim sichern“ an deinen privaten Server. Maximal 30 MB pro Datei. Lokal geladene Stücke bleiben auch offline verfügbar.</p><div id="gsSongStatus" class="mic-status" role="status">'+esc(gsSongMessage)+'</div><div id="gsSongList"></div></div>';
 }
+function gsSongDetailsMarkup(){return '<div class="panel" id="gsSongDetails" hidden></div>'}
 async function gsSongRequest(path,options={}){
  const c=gsSyncSettings();if(!c)throw Error('Verbinde zuerst den Praim unter Mein Lernstand.');
  const response=await fetch(c.endpoint+path,{...options,headers:{Authorization:'Bearer '+c.token,...(options.body?{'Content-Type':'application/json'}:{})},credentials:'omit',cache:'no-store',redirect:'error'});
@@ -40,9 +41,9 @@ async function gsSongRefresh(){
 function gsSongEncode(bytes){const u=new Uint8Array(bytes),chunks=[];for(let i=0;i<u.length;i+=0x6000)chunks.push(btoa(String.fromCharCode(...u.subarray(i,i+0x6000))));return chunks.join('')}
 function gsSongDetails(item){
  const el=gsSongEl('gsSongDetails');if(!el||!item||item.courseLessonId)return;
- el.hidden=false;el.innerHTML='<div class="row space"><h2>Mein Stück</h2><span class="small">'+(item.remoteId?'Mit Praim verknüpft':'Nur lokal')+'</span></div><div class="rhythm-form"><label>Musikrichtung<select id="gsSongGenre">'+gsSongGenreOptions(gsSongGenre(item.genre))+'</select></label><label>Notizen / Lernziel<textarea id="gsSongNotes" maxlength="4000" rows="3">'+esc(item.notes||'')+'</textarea></label><label><input id="gsSongFavorite" type="checkbox" '+(item.favorite?'checked':'')+'> Favorit</label></div><div class="row"><button id="gsSongSaveLocal">Lokal speichern</button><button class="primary" id="gsSongUpload">Auf Praim sichern</button></div><p class="small">Übungspassagen und das aktuelle Tempo werden mitgesichert. Bei einer Änderung auf einem anderen Gerät wird nicht automatisch überschrieben.</p>';
+ el.hidden=false;el.innerHTML='<div class="row space"><h2>Mein Stück</h2><span class="small">'+(item.remoteId?'Mit Praim verknüpft':'Nur lokal')+'</span></div><div class="rhythm-form"><label>Musikrichtung<select id="gsSongGenre">'+gsSongGenreOptions(gsSongGenre(item.genre))+'</select></label><label>Notizen / Lernziel<textarea id="gsSongNotes" maxlength="4000" rows="3">'+esc(item.notes||'')+'</textarea></label><label><input id="gsSongFavorite" type="checkbox" '+(item.favorite?'checked':'')+'> Favorit</label></div><div class="row"><button id="gsSongSaveLocal">Lokal speichern</button><button class="primary" id="gsSongUpload">Auf Praim sichern</button></div><p class="small">Übungspassagen und das aktuelle Tempo werden mitgesichert. Bei einer Änderung auf einem anderen Gerät wird nicht automatisch überschrieben.</p><p id="gsSongDetailStatus" class="small" role="status">'+esc(gsSongMessage)+'</p>';
  const save=async()=>{if(repCurrent?.id!==item.id||page!=='repertoire')return false;item.genre=gsSongGenre(gsSongEl('gsSongGenre').value);item.notes=gsSongEl('gsSongNotes').value;item.favorite=gsSongEl('gsSongFavorite').checked;item.speed=Number(gsSongEl('repSpeed')?.value)||item.speed||100;await repWrite(item);repList();return true};
- gsSongEl('gsSongSaveLocal').onclick=async()=>{try{if(await save())repMessage('Lokal gespeichert.')}catch(e){repMessage(e.message,true)}};
+ gsSongEl('gsSongSaveLocal').onclick=async()=>{try{if(await save()){repMessage('Lokal gespeichert.');gsSongStatus('Lokal gespeichert.')}}catch(e){repMessage(e.message,true);gsSongStatus(e.message)}};
  gsSongEl('gsSongUpload').onclick=async()=>{try{if(await save())await gsSongUpload(item)}catch(e){gsSongStatus(e.message)}};
 }
 async function gsSongUpload(item){

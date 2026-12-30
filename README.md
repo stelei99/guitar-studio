@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.4). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.5). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,14 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.5 – Ergonomie
+
+- Gruppierte Navigation mit direkt erreichbarem Quintenzirkel, kompakter Startseite (nächste/letzte Lektion, Übungsplan, Schnellzugriff auf Werkzeuge) und fokussierter Ansicht ohne Seitenleiste am PC.
+- Auf Mobilgeräten feste Schnellnavigation mit vollständigem, per Tastatur bedienbarem Menü. Keine horizontale Menüleiste mehr.
+- Lektionsauswahl und Anleitung sind aufklappbar, Vor-/Zurück-Navigation direkt bei der Lektion. Abschließen ohne Neuinitialisierung des Notenplayers.
+- Noten vor dem Mitspiel-Griffbrett, feststehende Wiedergabe- und Tempoleiste, Taktbereich/Spuren aufklappbar. Bibliotheken klappen beim Öffnen einer Partitur zu; Stückdaten bleiben direkt erreichbar.
+- Bestehende Daten, Importformate, Synchronisierung und API bleiben unverändert. Fokusmodus ist eine lokale Anzeigeeinstellung.
 
 ## Version 2.4 – Freie Musikbibliothek
 
