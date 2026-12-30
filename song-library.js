@@ -1,0 +1,67 @@
+/* Private explicit score uploads to the user's Praim. Imported scores never go to GitHub. */
+'use strict';
+let gsRemoteSongs=[],gsSongBusy=false,gsSongMessage='Noch nicht verbunden.';
+function gsSongEl(id){return document.getElementById(id)}
+function gsSongStatus(text){gsSongMessage=text;const el=gsSongEl('gsSongStatus');if(el)el.textContent=text}
+function gsSongMeta(item){
+ return {name:String(item.name||'').slice(0,250),title:String(item.title||item.name||'').slice(0,250),artist:String(item.artist||'').slice(0,250),bars:Number(item.bars)||1,passages:(item.passages||[]).slice(0,100).map(p=>({name:String(p.name||'').slice(0,150),a:Number(p.a),b:Number(p.b),speed:Number(p.speed),track:String(p.track),loop:!!p.loop})),speed:Math.max(25,Math.min(150,Math.round(Number(item.speed)||100))),notes:String(item.notes||'').slice(0,4000),favorite:!!item.favorite};
+}
+function gsSongRemoteMarkup(){
+ return '<div class="panel"><div class="row space"><h2>Private Songbibliothek auf dem Praim</h2><button id="gsSongRefresh">↻ Aktualisieren</button></div><p class="small">Übertrage nur deine eigenen oder rechtmäßig zugänglichen Dateien. Die Übertragung erfolgt ausdrücklich per „Auf Praim sichern“ an deinen privaten Server. Maximal 30 MB pro Datei. Lokal geladene Stücke bleiben auch offline verfügbar.</p><div id="gsSongStatus" class="mic-status" role="status">'+esc(gsSongMessage)+'</div><div id="gsSongList"></div></div><div class="panel" id="gsSongDetails" hidden></div>';
+}
+async function gsSongRequest(path,options={}){
+ const c=gsSyncSettings();if(!c)throw Error('Verbinde zuerst den Praim unter Mein Lernstand.');
+ const response=await fetch(c.endpoint+path,{...options,headers:{Authorization:'Bearer '+c.token,...(options.body?{'Content-Type':'application/json'}:{})},credentials:'omit',cache:'no-store',redirect:'error'});
+ if(!response.ok)throw Error(response.status===404?'Songbibliothek nicht verfügbar. Praim-API auf Version 3 aktualisieren.':response.status===409?'Das Stück wurde auf einem anderen Gerät geändert. Bitte aktualisieren und die Serverversion laden.':response.status===401?'Zugangsschlüssel abgelehnt.':response.status===413?'Datei oder Speicherlimit überschritten.':'Serverfehler '+response.status);
+ return response;
+}
+function gsSongRender(){
+ const el=gsSongEl('gsSongList');if(!el)return;
+ el.innerHTML=gsRemoteSongs.length?gsRemoteSongs.map(s=>'<div class="rep-item"><button data-song-download="'+esc(s.id)+'" class="rep-song"><strong>'+(s.metadata.favorite?'★ ':'')+esc(s.metadata.title||s.metadata.name)+'</strong><small>'+esc(s.metadata.artist||s.metadata.name)+' · '+s.metadata.bars+' Takte · '+s.metadata.speed+' % · '+(s.size/1024/1024).toFixed(2)+' MB</small></button><button data-song-download="'+esc(s.id)+'" title="Auf dieses Gerät laden">↓</button><button data-song-remove="'+esc(s.id)+'" title="Vom Praim entfernen">×</button></div>').join(''):'<p class="small">Keine zentralen Stücke geladen.</p>';
+}
+async function gsSongRefresh(){
+ if(gsSongBusy)return;gsSongBusy=true;gsSongStatus('Songbibliothek wird geladen …');
+ try{const r=await gsSongRequest('/v1/songs'),data=await r.json();gsRemoteSongs=Array.isArray(data.songs)?data.songs:[];gsSongStatus(gsRemoteSongs.length+' Stücke auf dem Praim.');gsSongRender()}
+ catch(e){gsSongStatus(e.message)}finally{gsSongBusy=false}
+}
+function gsSongEncode(bytes){const u=new Uint8Array(bytes),chunks=[];for(let i=0;i<u.length;i+=0x6000)chunks.push(btoa(String.fromCharCode(...u.subarray(i,i+0x6000))));return chunks.join('')}
+function gsSongDetails(item){
+ const el=gsSongEl('gsSongDetails');if(!el||!item||item.courseLessonId)return;
+ el.hidden=false;el.innerHTML='<div class="row space"><h2>Mein Stück</h2><span class="small">'+(item.remoteId?'Mit Praim verknüpft':'Nur lokal')+'</span></div><div class="rhythm-form"><label>Notizen / Lernziel<textarea id="gsSongNotes" maxlength="4000" rows="3">'+esc(item.notes||'')+'</textarea></label><label><input id="gsSongFavorite" type="checkbox" '+(item.favorite?'checked':'')+'> Favorit</label></div><div class="row"><button id="gsSongSaveLocal">Lokal speichern</button><button class="primary" id="gsSongUpload">Auf Praim sichern</button></div><p class="small">Übungspassagen und das aktuelle Tempo werden mitgesichert. Bei einer Änderung auf einem anderen Gerät wird nicht automatisch überschrieben.</p>';
+ const save=async()=>{if(repCurrent?.id!==item.id||page!=='repertoire')return false;item.notes=gsSongEl('gsSongNotes').value;item.favorite=gsSongEl('gsSongFavorite').checked;item.speed=Number(gsSongEl('repSpeed')?.value)||item.speed||100;await repWrite(item);return true};
+ gsSongEl('gsSongSaveLocal').onclick=async()=>{try{if(await save())repMessage('Lokal gespeichert.')}catch(e){repMessage(e.message,true)}};
+ gsSongEl('gsSongUpload').onclick=async()=>{try{if(await save())await gsSongUpload(item)}catch(e){gsSongStatus(e.message)}};
+}
+async function gsSongUpload(item){
+ if(gsSongBusy)return;if(!item.bytes||!item.bars){gsSongStatus('Bitte das Stück zuerst öffnen.');return}
+ if(!window.confirm('Dieses Stück und deine Übungsdaten privat auf dem Praim speichern?'))return;
+ gsSongBusy=true;gsSongStatus('Stück wird gesichert …');
+ try{
+  let data;
+  if(item.remoteId&&item.remoteRevision){data=await (await gsSongRequest('/v1/songs/'+item.remoteId+'/meta',{method:'POST',body:JSON.stringify({metadata:gsSongMeta(item),revision:item.remoteRevision})})).json()}
+  else{data=await (await gsSongRequest('/v1/songs',{method:'POST',body:JSON.stringify({metadata:gsSongMeta(item),bytes:gsSongEncode(item.bytes)})})).json();if(data.existing){gsSongStatus('Diese Datei ist bereits auf dem Server. Lade die Serverversion, damit vorhandene Übungsdaten nicht überschrieben werden.');return}}
+  item.remoteId=data.song.id;item.remoteRevision=data.song.revision;await repWrite(item);gsSongStatus('Stück und Übungsdaten auf dem Praim gespeichert.');if(page==='repertoire'&&repCurrent?.id===item.id)gsSongDetails(item);
+  gsRemoteSongs=gsRemoteSongs.filter(s=>s.id!==data.song.id).concat(data.song);gsSongRender();
+ }catch(e){gsSongStatus(e.message)}finally{gsSongBusy=false}
+}
+async function gsSongDownload(id){
+ if(gsSongBusy)return;const s=gsRemoteSongs.find(x=>x.id===id);if(!s)return;
+ const existing=repLibrary.find(x=>x.remoteId===id);
+ if(existing&&!window.confirm('Serverversion herunterladen? Lokale Übungseinstellungen dieses Stücks werden dabei ersetzt.'))return;
+ gsSongBusy=true;gsSongStatus('Stück wird auf dieses Gerät geladen …');
+ try{
+  const response=await gsSongRequest('/v1/songs/'+id),bytes=await response.arrayBuffer();
+  if(bytes.byteLength!==s.size||bytes.byteLength>repMax)throw Error('Ungültige Dateigröße.');
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(digest!==id)throw Error('Dateiprüfsumme stimmt nicht.');
+  if(!repDb)repLibrary=await repReadDb();
+  const item={id:existing?.id||crypto.randomUUID?.()||gsSyncId(),...s.metadata,bytes,remoteId:id,remoteRevision:s.revision};
+  await repWrite(item);repLibrary=repLibrary.filter(x=>x.id!==item.id);repLibrary.unshift(item);gsSongStatus('Stück lokal gespeichert. Auch offline verfügbar.');
+  if(page==='repertoire'){repList();await repOpen(item)}
+ }catch(e){gsSongStatus(e.message)}finally{gsSongBusy=false}
+}
+async function gsSongRemove(id){
+ if(gsSongBusy)return;const s=gsRemoteSongs.find(x=>x.id===id);if(!s||!window.confirm('Die zentrale Kopie samt Übungsdaten auf dem Praim löschen? Lokale Kopien bleiben erhalten.'))return;
+ gsSongBusy=true;try{await gsSongRequest('/v1/songs/'+id+'?revision='+s.revision,{method:'DELETE'});gsRemoteSongs=gsRemoteSongs.filter(x=>x.id!==id);for(const item of repLibrary.filter(x=>x.remoteId===id)){delete item.remoteId;delete item.remoteRevision;await repWrite(item)}gsSongRender();gsSongStatus('Serverkopie gelöscht. Lokale Dateien bleiben erhalten.');if(repCurrent)gsSongDetails(repCurrent)}catch(e){gsSongStatus(e.message)}finally{gsSongBusy=false}
+}
+function gsSongInit(){const btn=gsSongEl('gsSongRefresh');if(btn)btn.onclick=gsSongRefresh;gsSongRender();if(gsSyncSettings())gsSongRefresh()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||page!=='repertoire')return;if(b.dataset.songDownload)gsSongDownload(b.dataset.songDownload);if(b.dataset.songRemove)gsSongRemove(b.dataset.songRemove)});

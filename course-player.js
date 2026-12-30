@@ -8,12 +8,12 @@ function courseEvent(raw){return typeof raw?.duration==='number'?raw:{duration:1
 // Pitch/fret pairs and durations remain those authored in the existing lesson.
 function courseTechnique(lessonId,bar,index,raw,engine,beat){
  const m=engine.model,ns=beat.notes;
- if((lessonId==='e03'||lessonId==='e06')&&ns.length){beat.isPalmMute=true;ns.forEach(n=>n.isPalmMute=true)}
- if(lessonId==='c08'&&ns.length===1){const next=bar.events[index+1];if(next?.notes.length===1&&next.notes[0].s===raw.notes[0].s&&next.notes[0].f!==raw.notes[0].f)ns[0].isHammerPullOrigin=true}
+ if((lessonId==='e03'||lessonId==='e06'||lessonId==='x06')&&ns.length){beat.isPalmMute=true;ns.forEach(n=>n.isPalmMute=true)}
+ if((lessonId==='c08'||lessonId==='x10'&&index%2===0)&&ns.length===1){const next=bar.events[index+1];if(next?.notes.length===1&&next.notes[0].s===raw.notes[0].s&&next.notes[0].f!==raw.notes[0].f)ns[0].isHammerPullOrigin=true}
  // Explicit slide on the first ascending note pair of the second bar in the position-change exercise.
- if(lessonId==='e10'&&bar.index===1&&index===0&&ns.length===1){ns[0].slideOutType=m.SlideOutType.Shift}
- if(lessonId==='e08'&&index===1&&ns.length===1){const note=ns[0];note.bendStyle=m.BendStyle.Gradual;note.addBendPoint(new m.BendPoint(0,0));note.addBendPoint(new m.BendPoint(60,4));note.bendType=m.BendType.Bend}
- if(lessonId==='e09'&&ns.length){for(const note of ns)note.vibrato=m.VibratoType.Slight}
+ if(((lessonId==='e10'&&bar.index===1)||lessonId==='x11')&&index===0&&ns.length===1){ns[0].slideOutType=m.SlideOutType.Shift}
+ if((lessonId==='e08'||lessonId==='x12')&&index===1&&ns.length===1){const note=ns[0];note.bendStyle=m.BendStyle.Gradual;note.addBendPoint(new m.BendPoint(0,0));note.addBendPoint(new m.BendPoint(60,4));note.bendType=m.BendType.Bend}
+ if((lessonId==='e09'||lessonId==='x12'&&index===2)&&ns.length){for(const note of ns)note.vibrato=m.VibratoType.Slight}
  if(lessonId==='f10'&&ns.length){for(const note of ns){note.harmonicType=m.HarmonicType.Natural;note.harmonicValue=12}}
  if(lessonId==='c11'&&ns.length){const dynamics=bar.index===0?[m.DynamicValue.P,m.DynamicValue.MP,m.DynamicValue.MF,m.DynamicValue.F]:[m.DynamicValue.MF,m.DynamicValue.MP,m.DynamicValue.P];beat.dynamics=dynamics[Math.min(index,dynamics.length-1)];ns.forEach(n=>n.dynamics=beat.dynamics)}
 }

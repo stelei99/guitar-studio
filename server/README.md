@@ -33,7 +33,7 @@ location /guitar-studio-api/ {
 
 Den tatsächlichen Proxy und die Domain zuerst prüfen; keine bestehende Konfiguration ersetzen. Bei einer eigenen Subdomain kann der Proxy direkt auf den lokalen Port zeigen. Der Proxy muss HTTPS und POST/OPTIONS unterstützen, darf den Authorization-Header nicht protokollieren und Antworten der API nicht cachen. Für eine andere Frontend-Origin muss GS_ORIGIN in der Service-Konfiguration angepasst werden (nur Origin, kein URL-Pfad). Keinen unverschlüsselten Port nach außen öffnen.
 
-Prüfe die tatsächliche HTTPS-Adresse mit angehängtem /health. Die API antwortet mit {"ok":true,"version":2}, ohne Geheimnisse auszugeben.
+Prüfe die tatsächliche HTTPS-Adresse mit angehängtem /health. Die API antwortet mit {"ok":true,"version":3}, ohne Geheimnisse auszugeben.
 
 ## Geräte verbinden
 
@@ -71,3 +71,20 @@ curl -fsS http://127.0.0.1:8894/health
 ```
 
 Erwartet: {"ok":true,"version":2}. Bestehende Datenbank, Zugangsschlüssel, Tailscale- und Caddy-Konfiguration bleiben unverändert. Die API meldet die Fähigkeit skills-v1; neue Browser senden Trainingsereignisse erst nach dieser Erkennung. Die alte Kurssynchronisierung bleibt kompatibel. Trainingsereignisse sind unveränderlich und werden über ihre IDs dedupliziert. Obergrenze: 15.000 Trainingsereignisse auf dem Server, weitere Daten bleiben lokal; unabhängig davon werden Kursänderungen weiterhin zuerst übertragen.
+
+
+## Update auf API-Version 3 (Guitar Studio 2.2)
+
+```bash
+cd ~/guitar-studio
+git pull --ff-only
+install -m 600 server/app.py ~/guitar-studio-api/app.py
+systemctl --user restart guitar-studio-api.service
+curl -fsS http://127.0.0.1:8894/health
+```
+
+Erwartet: {"ok":true,"version":3}. Es sind keine neuen Python-Abhängigkeiten, kein neues Passwort und keine Änderung an Tailscale/Caddy erforderlich. Die SQLite-Tabelle für private Songs wird bei Bedarf hinzugefügt; vorhandene Daten bleiben unverändert. Die bisherige Synchronisierung ist kompatibel. Alte einstellige Lektions-IDs und Gehördaten werden nach erkannten neuen Fähigkeiten übernommen.
+
+Die private Songbibliothek akzeptiert nur explizite authentifizierte Uploads der vorhandenen Notendateien (max. 30 MiB pro Datei, 100 Stücke / 250 MiB gesamt). Speicherung in der bestehenden SQLite-Datenbank, private Downloads ausschließlich über den authentifizierten HTTPS-Endpunkt. Ein SHA-256-Inhaltsbezug erkennt Duplikate und prüft Downloads. Notizen, Tempo, Favoriten und benannte Passagen werden auf ausdrückliches Sichern übertragen; bei Versionskonflikten wird nicht überschrieben. Beim Laden einer Serverfassung werden lokale Änderungen nur nach Bestätigung ersetzt. Audioaufnahmen bleiben lokal im Browser.
+
+Die tägliche SQLite-Sicherung umfasst auch die privaten Songs; bei vielen großen Dateien auf ausreichend Speicher für die 30 Sicherungen achten. Schlüssel, Datenbank, Songdateien und Audio niemals in GitHub ablegen.

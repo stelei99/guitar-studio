@@ -2,10 +2,10 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const context={document:{querySelector(){},addEventListener(){}},window:{},console,Date,Map,Set};
 vm.createContext(context);
-for(const file of ['curriculum.js','study.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+for(const file of ['curriculum.js','technique.js','study.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
 vm.runInContext(inline.slice(0,inline.indexOf('const all=courses.flatMap')),context);
 const courses=vm.runInContext('courses',context),all=courses.flatMap(c=>c.lessons),ids=new Set(all.map(l=>l.id));
-assert.equal(ids.size,all.length);assert.equal(all.length,67);
+assert.equal(ids.size,all.length);assert.equal(all.length,79);
 assert.equal(courses.find(c=>c.id==='beginner').lessons.length,15);
 for(const id of ['classic','finger','blues','electric']){const c=courses.find(c=>c.id===id);assert.equal(c.lessons.length,12);assert.equal(c.modules.length,4);assert(c.modules.every((_,i)=>c.lessons.some(l=>l.module===i)));assert(c.lessons.every(l=>l.practice?.length&&l.check&&l.level>=1&&l.level<=3));}
 let bars=0,notes=0;

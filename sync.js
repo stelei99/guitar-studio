@@ -6,7 +6,8 @@ function gsRawSet(key,value){localStorage.setItem('gs-'+key,JSON.stringify(value
 function gsSyncSettings(){return gsRawGet('sync-config',null)}
 let gsSyncSequence=0;
 function gsSyncId(){return Date.now().toString(36).padStart(10,'0')+'.'+(++gsSyncSequence).toString(36).padStart(8,'0')+'.'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')}
-function gsLessonId(id){return typeof id==='string'&&/^[a-z][0-9]{2}$/.test(id)}
+function gsLessonId(id){return typeof id==='string'&&/^[a-z][0-9]{1,2}$/.test(id)}
+function gsSyncCompatible(id){return gsLessonId(id)&&(id.length===3||gsRawGet('sync-legacy',false))}
 function gsSyncEndpoint(value){const u=new URL(value.trim());if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error('Bitte eine vertrauenswürdige HTTPS-API-Adresse ohne Zugangsdaten eingeben.');return u.href.replace(/\/$/,'')}
 function gsHistoryValue(h){return {id:h.id,date:h.date,minutes:Number(h.minutes),rating:h.rating}}
 function gsHistoryRecords(history){
@@ -23,19 +24,19 @@ function gsSyncEnqueue(key,value,seed=false){const id=gsSyncId();localStorage.se
 function gsSyncTrack(key,old,value){
  if(!gsSyncSettings())return;
  try{
-  if(key==='done'){const before=new Set(Array.isArray(old)?old:[]),after=new Set(Array.isArray(value)?value:[]);for(const id of new Set([...before,...after]))if(gsLessonId(id)&&before.has(id)!==after.has(id))gsSyncEnqueue('done:'+id,after.has(id))}
-  else if(key==='studyHistory'){const before=new Set(gsHistoryRecords(old).map(r=>r.key));for(const r of gsHistoryRecords(value))if(!before.has(r.key))gsSyncEnqueue(r.key,r.value)}
+  if(key==='done'){const before=new Set(Array.isArray(old)?old:[]),after=new Set(Array.isArray(value)?value:[]);for(const id of new Set([...before,...after]))if(gsSyncCompatible(id)&&before.has(id)!==after.has(id))gsSyncEnqueue('done:'+id,after.has(id))}
+  else if(key==='studyHistory'){const before=new Set(gsHistoryRecords(old).map(r=>r.key));for(const r of gsHistoryRecords(value))if(!before.has(r.key)&&(r.value.id==='free'||gsSyncCompatible(r.value.id)))gsSyncEnqueue(r.key,r.value)}
   else if(key==='studyPrefs'||key==='path'){if(JSON.stringify(old)!==JSON.stringify(value))gsSyncEnqueue('pref:'+key,key==='studyPrefs'?studyPreferences(value):value)}
-  else if(key==='visited'){const before=new Set(old||[]);for(const id of value||[])if(gsLessonId(id)&&!before.has(id))gsSyncEnqueue('visited:'+id,true)}
-  else if(key==='lastLesson'&&gsLessonId(value)&&old!==value)gsSyncEnqueue('lastLesson',value);
+  else if(key==='visited'){const before=new Set(old||[]);for(const id of value||[])if(gsSyncCompatible(id)&&!before.has(id))gsSyncEnqueue('visited:'+id,true)}
+  else if(key==='lastLesson'&&gsSyncCompatible(value)&&old!==value)gsSyncEnqueue('lastLesson',value);
  }catch{gsSyncStatus='Lokale Synchronisierungswarteschlange konnte nicht gespeichert werden.';gsSyncDrawStatus()}
 }
 function gsSyncSeed(){
- for(const id of gsRawGet('done',[]))if(gsLessonId(id))gsSyncEnqueue('done:'+id,true,true);
- for(const id of new Set([...gsRawGet('visited',[]),...gsRawGet('done',[])]))if(gsLessonId(id))gsSyncEnqueue('visited:'+id,true,true);
- for(const r of gsHistoryRecords(gsRawGet('studyHistory',[])))gsSyncEnqueue(r.key,r.value,true);
+ for(const id of gsRawGet('done',[]))if(gsSyncCompatible(id))gsSyncEnqueue('done:'+id,true,true);
+ for(const id of new Set([...gsRawGet('visited',[]),...gsRawGet('done',[])]))if(gsSyncCompatible(id))gsSyncEnqueue('visited:'+id,true,true);
+ for(const r of gsHistoryRecords(gsRawGet('studyHistory',[])))if(r.value.id==='free'||gsSyncCompatible(r.value.id))gsSyncEnqueue(r.key,r.value,true);
  for(const key of ['studyPrefs','path']){const value=gsRawGet(key,null);if(value!==null)gsSyncEnqueue('pref:'+key,key==='studyPrefs'?studyPreferences(value):value,true)}
- const last=gsRawGet('lastLesson',null);if(gsLessonId(last))gsSyncEnqueue('lastLesson',last,true);
+ const last=gsRawGet('lastLesson',null);if(gsSyncCompatible(last))gsSyncEnqueue('lastLesson',last,true);
 }
 function gsSyncMerge(records,pending){
  const merged={...records};
@@ -44,11 +45,13 @@ function gsSyncMerge(records,pending){
 }
 function gsSyncApply(records){
  const oldDone=JSON.stringify(gsRawGet('done',[])),oldHistory=JSON.stringify(gsRawGet('studyHistory',[])),oldPrefs=JSON.stringify(gsRawGet('studyPrefs',null)),oldPath=gsRawGet('path',null);
+ const legacy=gsRawGet('sync-legacy',false),oldLocalHistory=gsRawGet('studyHistory',[]);
  const entries=Object.entries(records),completed=entries.filter(([k,v])=>k.startsWith('done:')&&v===true).map(([k])=>k.slice(5)),visited=entries.filter(([k,v])=>k.startsWith('visited:')&&v===true).map(([k])=>k.slice(8));
  const history=entries.filter(([k,v])=>k.startsWith('history:')&&v&&typeof v==='object').map(([k,v])=>({...v,syncId:k.slice(8)})).sort((a,b)=>a.date.localeCompare(b.date)||a.syncId.localeCompare(b.syncId));
+ if(!legacy){for(const id of gsRawGet('done',[]))if(gsLessonId(id)&&id.length===2&&!completed.includes(id))completed.push(id);for(const id of gsRawGet('visited',[]))if(gsLessonId(id)&&id.length===2&&!visited.includes(id))visited.push(id);history.push(...oldLocalHistory.filter(h=>gsLessonId(h.id)&&h.id.length===2))}
  gsRawSet('done',completed);gsRawSet('visited',visited);gsRawSet('studyHistory',history);
  for(const k of ['studyPrefs','path'])if(Object.hasOwn(records,'pref:'+k))gsRawSet(k,records['pref:'+k]);
- if(gsLessonId(records.lastLesson))gsRawSet('lastLesson',records.lastLesson);
+ if(gsLessonId(records.lastLesson)&&(legacy||gsRawGet('lastLesson','').length!==2))gsRawSet('lastLesson',records.lastLesson);
  done=completed;progress();
  // Do not restart a score, microphone exercise or unsaved form during synchronization.
  document.querySelectorAll('.lesson[data-open]').forEach(b=>{const mark=b.lastElementChild;if(mark)mark.textContent=done.includes(b.dataset.open)?'✓':'→'});
@@ -76,6 +79,14 @@ async function gsSyncRun(){
    if(!data.records||typeof data.records!=='object'||Array.isArray(data.records)||!Array.isArray(data.ack)||pending.some(op=>!data.ack.includes(op.id)))throw Error('Ungültige Serverantwort.');
    const latest=gsSyncSettings();if(!latest||latest.endpoint!==config.endpoint||latest.token!==config.token)throw Error('Verbindung geändert.');
    // Apply before removing acknowledgements: a crash can safely retry idempotent operations.
+   if(data.features?.includes('legacy-ids')&&!gsRawGet('sync-legacy',false)){
+    // Earlier APIs rejected old single-digit course IDs. Seed their existing local data once.
+    gsRawSet('sync-legacy',true);
+    for(const id of gsRawGet('done',[]))if(gsLessonId(id)&&id.length===2)gsSyncEnqueue('done:'+id,true,true);
+    for(const id of gsRawGet('visited',[]))if(gsLessonId(id)&&id.length===2)gsSyncEnqueue('visited:'+id,true,true);
+    for(const r of gsHistoryRecords(gsRawGet('studyHistory',[])))if(gsLessonId(r.value.id)&&r.value.id.length===2)gsSyncEnqueue(r.key,r.value,true);
+    const last=gsRawGet('lastLesson',null);if(gsLessonId(last)&&last.length===2)gsSyncEnqueue('lastLesson',last,true);
+   }
    const ack=new Set(data.ack),remaining=gsSyncPending().filter(op=>!ack.has(op.id));
    gsSyncApply(gsSyncMerge(data.records,remaining));
    for(const op of pending)localStorage.removeItem(gsSyncPrefix+op.id);
@@ -88,7 +99,7 @@ async function gsSyncRun(){
     // Skill events are immutable and retried separately from the course queue.
     let records=serverData.records;
     while(true){
-     const skillOps=gsSkillMissing(records).slice(0,200);if(!skillOps.length)break;
+     const skillOps=gsSkillMissing(records,serverData.features).slice(0,200);if(!skillOps.length)break;
      controller=new AbortController();timeout=setTimeout(()=>controller.abort(),15000);
      const result=await fetch(config.endpoint+'/v1/sync',{method:'POST',headers:{'Authorization':'Bearer '+config.token,'Content-Type':'application/json'},body:JSON.stringify({ops:skillOps}),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
      clearTimeout(timeout);if(!result.ok)throw Error('Training: HTTP '+result.status);
@@ -113,7 +124,7 @@ function gsSyncPage(){
    if(token.length<32)throw Error('Bitte den persönlichen Zugangsschlüssel vom Praim eingeben.');
    const changed=!!settings&&settings.endpoint!==endpoint;
    if(changed&&!window.confirm('Nur fortfahren, wenn dies dein eigener vertrauenswürdiger Praim ist. Dein lokaler Lernstand und ausstehende Änderungen werden an die neue HTTPS-Adresse gesendet.'))return;
-   if(!settings||changed)gsSyncSeed();
+   if(changed)gsRawSet('sync-legacy',false);if(!settings||changed)gsSyncSeed();
    gsRawSet('sync-config',{endpoint,token});
    gsSyncPage();gsSyncRun();
   }catch(e){gsSyncStatus=e.message;gsSyncDrawStatus()}

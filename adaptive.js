@@ -1,6 +1,6 @@
 /* Guitar Studio 1.5: distinct exercises, first-attempt mastery, local skill history. */
 'use strict';
-const gsSkillModes={find:'Ton finden',name:'Ton benennen',stringFind:'Ton auf bestimmter Saite',octave:'Oktaven finden',interval:'Intervalle finden',allNotes:'Alle Tonpositionen',chordQuiz:'Akkordtöne finden',scaleQuiz:'Tonleitertöne finden',rhythm:'Rhythmus',pitch:'Tonerkennung'};
+const gsSkillModes={find:'Ton finden',name:'Ton benennen',stringFind:'Ton auf bestimmter Saite',octave:'Oktaven finden',interval:'Intervalle finden',allNotes:'Alle Tonpositionen',chordQuiz:'Akkordtöne finden',scaleQuiz:'Tonleitertöne finden',rhythm:'Rhythmus',pitch:'Tonerkennung',earInterval:'Gehör · Intervalle',earChord:'Gehör · Akkorde',earScale:'Gehör · Tonleitern',earMelody:'Gehör · Melodien',earNote:'Gehör · Töne'};
 const gsQuizModes=['find','name','stringFind','octave','interval','allNotes','chordQuiz','scaleQuiz'];
 const gsIntervals=[{n:2,name:'große Sekunde'},{n:3,name:'kleine Terz'},{n:4,name:'große Terz'},{n:5,name:'reine Quarte'},{n:7,name:'reine Quinte'},{n:9,name:'große Sexte'},{n:10,name:'kleine Septime'},{n:11,name:'große Septime'}];
 function gsSkillData(){try{return JSON.parse(localStorage.getItem('gs-skills'))||{}}catch{return {}}}
@@ -11,7 +11,7 @@ function gsSkillAdd({mode,pc=null,s=null,f=null,correct,total=1,bpm=null}){
  if(gsSkillWrite(data))gsSyncSchedule();
 }
 function gsSkillMerge(records){const data=gsSkillData();let changed=false;for(const [k,v] of Object.entries(records||{}))if(k.startsWith('skill:')&&v&&Object.hasOwn(gsSkillModes,v.mode)&&!Object.hasOwn(data,k.slice(6))){data[k.slice(6)]=v;changed=true}if(changed){gsSkillWrite(data);if(typeof page!=='undefined'&&page==='skills')gsSkillPage()}return changed}
-function gsSkillMissing(records){return Object.entries(gsSkillData()).filter(([id])=>!Object.hasOwn(records,'skill:'+id)).map(([id,value])=>({id:'skill.'+id,key:'skill:'+id,value,seed:true}))}
+function gsSkillMissing(records,features=[]){return Object.entries(gsSkillData()).filter(([id,v])=>!Object.hasOwn(records,'skill:'+id)&&(!v.mode.startsWith('ear')||features.includes('ear-v1'))).map(([id,value])=>({id:'skill.'+id,key:'skill:'+id,value,seed:true}))}
 function gsSkillRecent(data,limit=250){return Object.values(data).filter(x=>x&&Object.hasOwn(gsSkillModes,x.mode)).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,limit)}
 function gsSkillStats(rows){return rows.reduce((a,x)=>({correct:a.correct+x.correct,total:a.total+x.total}),{correct:0,total:0})}
 function gsSkillRate(stat){return stat.total?Math.round(stat.correct/stat.total*100):null}

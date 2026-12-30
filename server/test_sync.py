@@ -47,6 +47,34 @@ class SyncTest(unittest.TestCase):
         bad = dict(skill,correct=2,total=1)
         self.assertEqual(self.client.post("/v1/sync",headers=self.headers,json={"ops":[self.op("wrong","skill:bad",bad)]}).status_code,400)
         self.assertEqual(self.send()["records"]["skill:one"],skill)
+    def test_private_song_library(self):
+        import base64, hashlib
+        data=b"<score-partwise version='4.0'></score-partwise>"
+        meta=dict(name="Original.musicxml",title="Original study",artist="",bars=4,passages=[dict(name="A",a=0,b=1,speed=75,track="0",loop=True)],speed=80,notes="Private note",favorite=True)
+        self.assertEqual(self.client.get("/v1/songs").status_code,401)
+        payload=dict(metadata=meta,bytes=base64.b64encode(data).decode())
+        r=self.client.post("/v1/songs",json=payload,headers=self.headers)
+        self.assertEqual(r.status_code,200,r.text);song=r.json()["song"];sid=hashlib.sha256(data).hexdigest()
+        self.assertEqual(song["id"],sid);self.assertEqual(song["revision"],1)
+        self.assertEqual(self.client.get("/v1/songs/"+sid,headers=self.headers).content,data)
+        duplicate=self.client.post("/v1/songs",json=payload,headers=self.headers).json()
+        self.assertTrue(duplicate["existing"])
+        update=dict(metadata=dict(meta,speed=90),revision=1)
+        r=self.client.post("/v1/songs/"+sid+"/meta",json=update,headers=self.headers)
+        self.assertEqual(r.status_code,200,r.text);self.assertEqual(r.json()["song"]["revision"],2)
+        self.assertEqual(self.client.post("/v1/songs/"+sid+"/meta",json=update,headers=self.headers).status_code,409)
+        self.assertEqual(self.client.get("/v1/songs",headers=self.headers).json()["songs"][0]["metadata"]["speed"],90)
+        self.assertEqual(self.client.delete("/v1/songs/"+sid+"?revision=1",headers=self.headers).status_code,409)
+        self.assertEqual(self.client.delete("/v1/songs/"+sid+"?revision=2",headers=self.headers).status_code,200)
+        self.assertEqual(self.client.get("/v1/songs",headers=self.headers).json()["songs"],[])
+        payload["metadata"]["name"]="../bad.gp5"
+        self.assertEqual(self.client.post("/v1/songs",json=payload,headers=self.headers).status_code,400)
+
+    def test_legacy_and_ear(self):
+        r=self.send(self.op("old","done:b1",True))
+        self.assertTrue(r["records"]["done:b1"]);self.assertIn("legacy-ids",r["features"])
+        skill=dict(mode="earMelody",pc=None,s=None,f=None,correct=1,total=1,bpm=None,at="2026-12-30T12:00:00.000Z")
+        self.assertEqual(self.send(self.op("ear","skill:ear",skill))["records"]["skill:ear"],skill)
     def test_history_union(self):
         for id in ["one","two"]:
             self.send(self.op(id,"history:"+id,dict(id="free",date="2026-12-30",minutes=20,rating="solid")))

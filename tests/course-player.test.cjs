@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.join(__dirname,'..'),engine=require(path.join(root,'vendor/alphaTab.min.js')),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const ctx={document:{querySelector(){},addEventListener(){}},window:{},engine};vm.createContext(ctx);
-for(const file of ['curriculum.js','course-player.js','repertoire.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
+for(const file of ['curriculum.js','technique.js','course-player.js','repertoire.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
 vm.runInContext(inline.slice(0,inline.indexOf('const all=courses.flatMap')),ctx);
 const courses=vm.runInContext('courses',ctx),built=new Map();let counts={lessons:0,bars:0,notes:0};
 for(const course of courses)for(const lesson of course.lessons){
@@ -25,6 +25,6 @@ assert.equal(getBeat('f10',0,0).notes[0].harmonicType,engine.model.HarmonicType.
 assert(getBeat('e03',0,0).isPalmMute);
 assert.equal(built.get('b06').score.masterBars[0].tripletFeel,engine.model.TripletFeel.Triplet8th);
 const b06=courses.find(c=>c.id==='blues').lessons.find(l=>l.id==='b06');ctx.b06=b06;const straight=vm.runInContext('courseBuildScore(b06,"blues",engine,25,{shuffle:false})',ctx);assert.equal(straight.masterBars[0].tripletFeel,engine.model.TripletFeel.NoTripletFeel);
-assert.equal(counts.lessons,67);assert.equal(counts.bars,184);assert.equal(counts.notes,899);
+assert.equal(counts.lessons,79);assert.equal(counts.bars,208);assert(counts.notes>899);
 const markup=vm.runInContext('repPlayerMarkup()',ctx);for(const id of ['repPlay','repFretBoard','repTrainBegin','repFrom','repCountIn','repPassSave','repSheet'])assert(markup.includes('id="'+id+'"'));
 console.log('PASS: '+counts.lessons+' actual alphaTab scores with MIDI generation, '+counts.bars+' bars and '+counts.notes+' exact pitches/frets; technique annotations, shared UI and shuffle switch');

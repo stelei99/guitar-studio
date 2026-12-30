@@ -3,12 +3,12 @@ const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.
 const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',value:'',checked:false,style:{setProperty(){}},dataset:{},click(){}});return els.get(id)};
 const ctx={crypto:require('node:crypto').webcrypto,document:{querySelector:el,getElementById:el,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({click(){}})},window:{scrollTo(){},addEventListener(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console,clearTimeout(){},setTimeout(){},Blob:class{constructor(parts){captured=parts.join('')}},URL:{createObjectURL:()=>'',revokeObjectURL(){}}};
 vm.createContext(ctx);
-for(const file of ['curriculum.js','study.js','theory.js','microphone.js','repertoire.js','course-player.js','rhythm.js','sync.js','adaptive.js','improvisation.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
+for(const file of ['curriculum.js','technique.js','study.js','theory.js','microphone.js','repertoire.js','course-player.js','rhythm.js','sync.js','adaptive.js','improvisation.js','song-library.js','studio-tools.js','recording.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
 vm.runInContext('courseMountPlayer=()=>{}',ctx);
 vm.runInContext(inline.slice(0,inline.lastIndexOf(" document.addEventListener('click'")),ctx);
 const lessons=vm.runInContext('all.map(l=>l.id)',ctx);
 for(const id of lessons){ctx.id=id;vm.runInContext('coursePage(courses.find(c=>c.lessons.some(l=>l.id===id)),all.find(l=>l.id===id))',ctx);assert(el('#content').innerHTML.includes('Wie lief die Übung?'),id);assert(el('#content').innerHTML.includes('id="repSheet"'),id);assert(el('#content').innerHTML.includes('id="courseLegacy" hidden'),id);assert(el('#score').innerHTML.includes('<svg'),id);assert(!el('#score').innerHTML.includes('NaN'),id);vm.runInContext('exportXML()',ctx);assert(captured.includes('<score-partwise')&&captured.includes('</score-partwise>'),id);assert(!captured.includes('undefined'),id);assert(captured.includes('<fret>'),id);}
-vm.runInContext('home()',ctx);assert(el('#content').innerHTML.includes('67 Lektionen'));
+vm.runInContext('home()',ctx);assert(el('#content').innerHTML.includes('79 Lektionen'));
 vm.runInContext('studyPlanPage()',ctx);assert(el('#content').innerHTML.includes('Deine heutige Einheit'));assert(el('#content').innerHTML.includes('Fällige Wiederholungen'));
 vm.runInContext('theoryPage()',ctx);assert(el('#content').innerHTML.includes('Tonartenwechsel: C und G'));
 vm.runInContext('microphonePage()',ctx);assert(el('#content').innerHTML.includes('Mikrofon starten'));vm.runInContext("micPrefs.mode='practice';micNewSession();micRenderPage()",ctx);assert(el('#content').innerHTML.includes('Mitspieltrainer'));
@@ -32,4 +32,5 @@ if(Object.values(gsSkillData()).length!==8)throw Error('one result each');
 `,ctx);
 vm.runInContext('gsSkillPage()',ctx);assert(el('#content').innerHTML.includes('Adaptives Training'));
 vm.runInContext('impPage()',ctx);assert(el('#content').innerHTML.includes('Improvisationsstudio'));assert(el('impMeasures').innerHTML.includes('Takt 12'));assert(el('impBoard').innerHTML.includes('data-imp-midi'));
+vm.runInContext('gsEarPage()',ctx);assert(el('#content').innerHTML.includes('Gehörbildung'));vm.runInContext('gsMasterPage()',ctx);assert(el('#content').innerHTML.includes('Griffbrett-Meisterschaft'));vm.runInContext('gsRecPage()',ctx);assert(el('#content').innerHTML.includes('Aufnahmestudio'));assert(vm.runInContext('gsSongRemoteMarkup().includes("Private Songbibliothek")',ctx));
 console.log('PASS: all '+lessons.length+' lesson pages render score markup and export MusicXML; home, study plan and theory links render');

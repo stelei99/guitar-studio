@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 1.6). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.2). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,35 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.2 – Aufnahmestudio
+
+- Lokale Gitarrenaufnahmen per MediaRecorder nach expliziter Mikrofonfreigabe, maximal fünf Minuten bzw. 50 MB pro Aufnahme. Wiedergabe, A/B-Vergleich, Download und Löschen. Keine Aufnahmen werden auf den Praim oder GitHub übertragen. Beim Verlassen des Studios werden Mikrofontracks beendet; beim Schließen des Browsers kann die letzte Aufnahme nicht garantiert gespeichert werden.
+- Unterstützung hängt vom Browser ab (HTTPS, MediaRecorder, IndexedDB und Mikrofonberechtigung). Kein automatischer Klangvergleich oder polyphone Leistungsbewertung.
+
+## Version 2.1 – Griffbrett-Meisterschaft
+
+- Dreiklänge auf benachbarten Saitengruppen (Dur/Moll), Grundstellung und Umkehrungen mit geprüften Tonpositionen und maximal vier Bünden Spannweite. Markierte Töne können einzeln oder zusammen/nacheinander angehört werden.
+- Benachbarte Moll-Pentatonik-Boxen mit gemeinsamen Positionen; CAGED-Durformen für alle Tonarten. Griffbrettgröße entsprechend Gitarrentyp.
+
+## Version 2.0 – Adaptiver Tagesplan
+
+- Fünf Aufgaben aus Technik, schwächeren Griffbrettübungen, Lernstand/fälligen Kurslektionen, Gehörbildung und musikalischer Anwendung. Zeitbudget entsprechend persönlichen Einstellungen (10–60 Minuten). Tatsächlich absolvierte Aufgaben werden ausdrücklich als Übungszeit protokolliert und synchronisiert. Die Empfehlungen werden aus den aktuellen Daten berechnet, keine automatische Bewertung der Gitarre.
+
+## Version 1.9 – Gehörbildung
+
+- Fünf Übungstypen mit synthetischen Tönen: Intervalle, Akkordqualitäten, Tonleitern, melodisches Gedächtnis (vier Töne) und gehörten Ton auf einer Saite finden. Referenztöne, Wiederholung, Auswertung der ersten Antwort; neue Ergebnisse mit Praim-API v3 synchronisierbar.
+
+## Version 1.8 – Private Songbibliothek
+
+- Eigene, rechtmäßig zugängliche Guitar-Pro/MusicXML/MuseScore-Dateien ausdrücklich auf dem Praim sichern und auf anderen Geräten lokal laden. SHA-256-Prüfsumme, unveränderliche Originaldatei, Revisionsprüfung für Übungspassagen, Tempo, Favoriten und Notizen; lokales und zentrales Löschen getrennt.
+- Dateien werden erst durch die Schaltfläche „Auf Praim sichern“ übertragen. Metadatenänderungen werden lokal gespeichert und mit derselben Schaltfläche erneut gesichert; bei Konflikten Serverversion bewusst laden. Max. 30 MiB pro Datei, 100 Stücke und 250 MiB gesamt. Keine öffentlichen Uploads, kein Zugriff ohne persönlichen Schlüssel.
+- Praim-API v3 erforderlich; bestehende Datenbank, Zugangsschlüssel und Proxy bleiben erhalten. Korrigiert zudem die Übernahme älterer einstelliger Lektions-IDs unter Erhalt der Kompatibilität mit älteren APIs.
+
+## Version 1.7 – Technikstudio
+
+- Zwölf zusätzliche Originalstudien (insgesamt 79 Lektionen): Chromatik, Fingerunabhängigkeit, Lagenwechsel, Wechselschlag, Saitensprünge, Palm Muting, Arpeggien, Travis Picking, klassische Diskant-Koordination, Hammer-on/Pull-off, Slides, Bending/Vibrato.
+- Noten und TAB, Fingersätze, gemeinsamer Player, Taktloops, Tempotraining, Lernstand und Übungsprotokoll. Verbundene Töne und Bendings werden nicht im Anschlag-Rhythmustrainer bewertet.
 
 ## Version 1.6
 

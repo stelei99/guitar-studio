@@ -7,7 +7,7 @@ const rhythmPatterns={
  mixed:{name:'Viertel und Achtel mit Pausen',offsets:[0,.5,1.5,2,3.5]}
 };
 function rhythmPrefsLoad(){const p=storage.get('rhythmPrefs',{});return {mode:p.mode==='lesson'?'lesson':'rhythm',pattern:rhythmPatterns[p.pattern]?p.pattern:'quarter',bpm:Number.isInteger(p.bpm)&&p.bpm>=40&&p.bpm<=140?p.bpm:70,bars:[2,4,8].includes(p.bars)?p.bars:4,tolerance:[40,60,90].includes(p.tolerance)?p.tolerance:60,offset:Number.isFinite(p.offset)&&p.offset>=-200&&p.offset<=300?p.offset:0,click:!!p.click,lesson:typeof p.lesson==='string'?p.lesson:'g05'};}
-function rhythmAllowedLesson(l){return !!l&&l.bars?.length>0&&!['c08','c09','e08','e09','e10','f10','b06'].includes(l.id)&&l.bars.every(b=>b.reduce((sum,e)=>sum+(typeof e?.duration==='number'?e.duration:1),0)===4)}
+function rhythmAllowedLesson(l){return !!l&&l.bars?.length>0&&!['c08','c09','e08','e09','e10','f10','b06','x10','x11','x12'].includes(l.id)&&l.bars.every(b=>b.reduce((sum,e)=>sum+(typeof e?.duration==='number'?e.duration:1),0)===4)}
 function rhythmBeatLabel(beat){return String(Math.floor(beat)+1)+(beat%1?' &':'')}
 function rhythmBuildPlan(prefs,lesson=null){
  const beat=60/prefs.bpm,targets=[],bars=prefs.mode==='lesson'?lesson.bars.length:prefs.bars;
