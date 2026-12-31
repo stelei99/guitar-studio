@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.6.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.6.2). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,10 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.6.2 – Mobile Tonwiedergabe
+
+- Direkter Tontest mit 440-Hz-Signal und einzelnem Gitarrenton; Lautstärkeregelung, sichtbare Versionsnummer, höhere Referenzlautstärke und zeitgesteuerte Audioplanung zusätzlich zum Animationszyklus.
 
 ## Version 2.6.1 – Guitar Flow mit Ton
 

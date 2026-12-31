@@ -66,17 +66,18 @@ function flowStats(state){
  const s=rhythmSummary(state),hits=state.hits.filter(h=>flowGrade(h)==='hit').length;
  return {...s,hits,score:hits*100};
 }
-let flowChart=null,flowImported=null,flowPending=null,flowRun=null,flowCtx=null,flowStream=null,flowNode=null,flowSource=null,flowGain=null,flowFrame=0,flowEpoch=0,flowStarting=false;
+let flowChart=null,flowImported=null,flowPending=null,flowRun=null,flowCtx=null,flowStream=null,flowNode=null,flowSource=null,flowGain=null,flowFrame=0,flowEpoch=0,flowStarting=false,flowAudioTimer=0,flowTestTimer=0;
 const flowSounds=new Set();
 const flowEl=id=>document.getElementById(id);
 function flowText(id,x){const el=flowEl(id);if(el&&el.textContent!==String(x))el.textContent=x;}
 function flowControls(running){
- for(const id of ['flowSelect','flowBpm','flowFrom','flowTo','flowMode','flowOffset','flowStart']){const el=flowEl(id);if(el)el.disabled=running;}
+ for(const id of ['flowSelect','flowBpm','flowFrom','flowTo','flowMode','flowOffset','flowStart','flowTest','flowVolume']){const el=flowEl(id);if(el)el.disabled=running;}
  if(flowEl('flowStop'))flowEl('flowStop').disabled=!running;
 }
 function flowStop(message='Bereit.'){
  flowEpoch++;flowStarting=false;flowRun=null;
  if(flowFrame)cancelAnimationFrame(flowFrame);flowFrame=0;
+ if(flowAudioTimer)clearInterval(flowAudioTimer);flowAudioTimer=0;if(flowTestTimer)clearTimeout(flowTestTimer);flowTestTimer=0;
  for(const source of flowSounds){try{source.stop()}catch{}}flowSounds.clear();
  if(flowNode)flowNode.port.onmessage=null;
  for(const n of [flowNode,flowSource,flowGain])try{n?.disconnect()}catch{}
@@ -93,16 +94,17 @@ function flowOpenScore(score,instrument,first,last,title){
 function flowPage(){
  const source=flowPending||storage.get('flowLesson','g05');flowPending=null;
  const options=courses.map(c=>'<optgroup label="'+esc(c.name)+'">'+c.lessons.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name)+'</option>').join('')+'</optgroup>').join('');
- flowEl('content').innerHTML='<div class="row space"><h1>Guitar Flow</h1><button data-page="repertoire">Repertoire →</button></div><div class="panel flow-panel"><div class="flow-config"><label>Übung<select id="flowSelect">'+options+(flowImported?'<optgroup label="Repertoire"><option value="imported">'+esc(flowImported.title)+'</option></optgroup>':'')+'</select></label><label>Tempo (BPM)<input id="flowBpm" type="number" min="25" max="200"></label><label>Von Takt<select id="flowFrom"></select></label><label>Bis Takt<select id="flowTo"></select></label><label>Modus<select id="flowMode"><option value="sound">Mit Ton · ohne Mikrofon</option><option value="mic">Mikrofon · ohne Referenzton</option><option value="visual">Lautlos mitspielen</option></select></label><label>Latenz (ms)<input id="flowOffset" type="number" min="-200" max="300" step="10" value="0"></label></div><div class="flow-transport row"><button id="flowStart" class="primary">▶ Start</button><button id="flowStop" disabled>■ Stopp</button><span id="flowStatus" role="status">Bereit.</span></div><div class="flow-hud"><div><small>Punkte</small><strong id="flowScore">0</strong></div><div><small>Treffer</small><strong id="flowHits">0</strong></div><div><small>Takt</small><strong id="flowBar">–</strong></div><div><small>Serie</small><strong id="flowStreak">0</strong></div></div><div class="flow-field"><div id="flowLanes" class="flow-lanes"></div><div id="flowRoad" class="flow-road" aria-hidden="true"><div class="flow-hitline"><span>SPIELEN</span></div><div id="flowNotes"></div></div></div><progress id="flowProgress" value="0" max="1"></progress><p id="flowFeedback" class="flow-feedback" role="status">Spiele die Bundzahl, sobald sie die Spiellinie erreicht.</p><p id="flowResult" class="small" role="status"></p><p id="flowHint" class="small"></p><p class="small">Mit Ton: höre die Gitarrentöne beim Erreichen der Spiellinie. Im Mikrofonmodus bleibt die Referenz stumm, damit sie nicht als dein Spiel erkannt wird. Einzeltöne: Tonhöhe und Timing. Akkorde: nur Anschlagzeit, nicht alle Akkordtöne. Das Mikrofon kann die gewählte Saite bei gleicher Tonhöhe nicht unterscheiden. Audio wird lokal analysiert und nicht gespeichert.</p></div>';
+ flowEl('content').innerHTML='<div class="row space"><h1>Guitar Flow <small class="flow-version">2.6.2</small></h1><button data-page="repertoire">Repertoire →</button></div><div class="panel flow-panel"><div class="flow-config"><label>Übung<select id="flowSelect">'+options+(flowImported?'<optgroup label="Repertoire"><option value="imported">'+esc(flowImported.title)+'</option></optgroup>':'')+'</select></label><label>Tempo (BPM)<input id="flowBpm" type="number" min="25" max="200"></label><label>Von Takt<select id="flowFrom"></select></label><label>Bis Takt<select id="flowTo"></select></label><label>Modus<select id="flowMode"><option value="sound">Mit Ton · ohne Mikrofon</option><option value="mic">Mikrofon · ohne Referenzton</option><option value="visual">Lautlos mitspielen</option></select></label><label>Latenz (ms)<input id="flowOffset" type="number" min="-200" max="300" step="10" value="0"></label></div><div class="flow-transport row"><button id="flowStart" class="primary">▶ Start</button><button id="flowStop" disabled>■ Stopp</button><button id="flowTest" type="button">🔊 Ton testen</button><label class="flow-volume">Lautstärke <strong id="flowVolumeLabel">80 %</strong><input id="flowVolume" type="range" min="10" max="100" step="5" value="80"></label><span id="flowStatus" role="status">Bereit.</span></div><div class="flow-hud"><div><small>Punkte</small><strong id="flowScore">0</strong></div><div><small>Treffer</small><strong id="flowHits">0</strong></div><div><small>Takt</small><strong id="flowBar">–</strong></div><div><small>Serie</small><strong id="flowStreak">0</strong></div></div><div class="flow-field"><div id="flowLanes" class="flow-lanes"></div><div id="flowRoad" class="flow-road" aria-hidden="true"><div class="flow-hitline"><span>SPIELEN</span></div><div id="flowNotes"></div></div></div><progress id="flowProgress" value="0" max="1"></progress><p id="flowFeedback" class="flow-feedback" role="status">Spiele die Bundzahl, sobald sie die Spiellinie erreicht.</p><p id="flowResult" class="small" role="status"></p><p id="flowHint" class="small"></p><p class="small">Mit Ton: höre die Gitarrentöne beim Erreichen der Spiellinie. Im Mikrofonmodus bleibt die Referenz stumm, damit sie nicht als dein Spiel erkannt wird. Einzeltöne: Tonhöhe und Timing. Akkorde: nur Anschlagzeit, nicht alle Akkordtöne. Das Mikrofon kann die gewählte Saite bei gleicher Tonhöhe nicht unterscheiden. Audio wird lokal analysiert und nicht gespeichert.</p></div>';
  const select=flowEl('flowSelect');select.value=source;if(!select.value)select.value='g05';
  const load=()=>{flowText('flowScore','0');flowText('flowHits','0');flowText('flowStreak','0');flowChart=select.value==='imported'?flowImported:flowLessonChart(all.find(l=>l.id===select.value)||all[0]);if(flowChart.id)storage.set('flowLesson',flowChart.id);
   const bars=flowChart.bars.map(b=>b.bar);const opts=bars.map(b=>'<option value="'+b+'">'+b+'</option>').join('');flowEl('flowFrom').innerHTML=flowEl('flowTo').innerHTML=opts;flowEl('flowFrom').value=bars[0];flowEl('flowTo').value=bars.at(-1);flowEl('flowBpm').value=flowChart.bpm;
   flowEl('flowLanes').innerHTML=flowChart.tuning.map((m,i)=>'<div><b>'+micName(m)+'</b><small>S'+(i+1)+'</small></div>').join('');
   flowText('flowHint',flowChart.imported?'Import: gewählter Taktbereich in notierter Reihenfolge, festes Tempo (keine Wiederholungszeichen oder Tempoautomation).':'Wähle die Lektion und den Taktbereich. Vier Schläge Vorlauf helfen beim Einstieg.');preview();
  };
- const preview=()=>{try{const p=flowPlan(flowChart,Number(flowEl('flowBpm').value)||60,Number(flowEl('flowFrom').value),Number(flowEl('flowTo').value));flowPaint({plan:p,state:rhythmMatchState(p),visual:true},-p.beat*2);flowText('flowResult','');}catch(e){flowText('flowResult',e.message);}};
+ const preview=()=>{try{const p=flowPlan(flowChart,Number(flowEl('flowBpm').value)||60,Number(flowEl('flowFrom').value),Number(flowEl('flowTo').value));flowPaint({plan:p,state:rhythmMatchState(p),visual:true},-p.beat*2);flowText('flowStatus','Bereit.');flowText('flowResult','');}catch(e){flowText('flowResult',e.message);}};
  select.onchange=load;for(const id of ['flowBpm','flowFrom','flowTo'])flowEl(id).onchange=preview;
- flowEl('flowStart').onclick=flowStart;flowEl('flowStop').onclick=()=>flowStop('Training beendet.');load();
+ flowEl('flowStart').onclick=flowStart;flowEl('flowStop').onclick=()=>flowStop('Training beendet.');
+ flowEl('flowTest').onclick=flowTestAudio;const volume=flowEl('flowVolume');volume.value=String(Math.max(10,Math.min(100,Number(storage.get('flowVolume',80))||80)));volume.oninput=()=>{flowText('flowVolumeLabel',volume.value+' %');storage.set('flowVolume',Number(volume.value));};flowText('flowVolumeLabel',volume.value+' %');load();
 }
 function flowPaint(run,elapsed){
  const {plan,state}=run,road=flowEl('flowRoad'),notes=flowEl('flowNotes');if(!road||!notes)return;
@@ -124,26 +126,44 @@ function flowTrackSound(source){
  flowSounds.add(source);const ended=source.onended;
  source.onended=()=>{try{ended?.call(source)}finally{flowSounds.delete(source)}};
 }
-function flowCountClick(ctx,when,accent){
+function flowVolume(){const value=Number(flowEl('flowVolume')?.value);return Number.isFinite(value)&&value>=10&&value<=100?value/100:.8;}
+function flowCountClick(ctx,when,accent,volume=.8){
  const source=ctx.createOscillator(),gain=ctx.createGain();
- source.frequency.value=accent?1050:720;gain.gain.setValueAtTime(.06,when);
+ source.frequency.value=accent?1050:720;gain.gain.setValueAtTime(.18*volume,when);
  gain.gain.exponentialRampToValueAtTime(.001,when+.06);
  source.connect(gain);gain.connect(ctx.destination);
  flowTrackSound(source);source.start(when);source.stop(when+.07);
 }
 function flowScheduleAudio(run,ctx){
- const now=ctx.currentTime,horizon=now+.16;
+ const now=ctx.currentTime,horizon=now+.35;
  while(run.nextCount<4){
   const i=run.nextCount,when=run.start+(i-4)*run.plan.beat;if(when>horizon)break;
-  run.nextCount++;if(when>=now-.08)flowCountClick(ctx,Math.max(now,when),i===0);
+  run.nextCount++;if(when>=now-.08)flowCountClick(ctx,Math.max(now,when),i===0,run.volume);
  }
  const targets=run.plan.targets;
  while(run.nextTone<targets.length){
   const target=targets[run.nextTone],when=run.start+target.time;if(when>horizon)break;
   run.nextTone++;if(when<now-.10)continue;
   const duration=Math.max(.08,Math.min(target.duration*.94,8));
-  for(const n of target.notes)flowTrackSound(pluck(n.midi,Math.max(now,when),duration,ctx,.18/Math.sqrt(target.notes.length)));
+  for(const n of target.notes)flowTrackSound(pluck(n.midi,Math.max(now,when),duration,ctx,.36*run.volume/Math.sqrt(target.notes.length)));
  }
+}
+// Separate, immediate reference-tone test: no microphone permission or timing loop.
+async function flowTestAudio(){
+ if(flowRun||flowStarting)return;
+ stop();const token=++flowEpoch;flowStarting=true;flowControls(true);flowText('flowStatus','Ton wird gestartet …');
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio wird nicht unterstützt.');
+  const ctx=new AC();flowCtx=ctx;await ctx.resume();
+  if(token!==flowEpoch||page!=='flow'){ctx.close().catch(()=>{});return;}
+  if(ctx.state&&ctx.state!=='running')throw Error('Audio blockiert – bitte erneut auf Ton testen tippen.');
+  const when=ctx.currentTime+.03,volume=flowVolume(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.frequency.value=440;gain.gain.setValueAtTime(.2*volume,when);gain.gain.exponentialRampToValueAtTime(.001,when+.4);osc.connect(gain);gain.connect(ctx.destination);
+  flowTrackSound(osc);osc.start(when);osc.stop(when+.42);
+  flowTrackSound(pluck(64,when+.55,.65,ctx,.36*volume));
+  flowText('flowStatus','Tontest: Signalton + Gitarrenton');
+  flowTestTimer=setTimeout(()=>{if(token===flowEpoch)flowStop('Tontest beendet · Ton gehört? Medienlautstärke prüfen, falls nicht.');},1500);
+ }catch(e){if(token===flowEpoch)flowStop('Tontest: '+(e.message||'Audio-Fehler'));}
 }
 async function flowStart(){
  if(flowStarting||flowRun)return;
@@ -165,10 +185,11 @@ async function flowStart(){
   }else if(audible){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Dieser Browser unterstützt keine Tonwiedergabe.');
    ctx=new AC();flowCtx=ctx;await ctx.resume();
+   if(valid()&&ctx.state&&ctx.state!=='running')throw Error('Audio blockiert. Bitte Ton testen.');
    if(!valid()){ctx.close().catch(()=>{});return;}
   }
   const clock=()=>ctx?ctx.currentTime:performance.now()/1000;
-  const run={plan,state:rhythmMatchState(plan),visual,audible,start:clock()+4*plan.beat+.08,bpm,nextTone:0,nextCount:0};flowRun=run;flowStarting=false;
+  const run={plan,state:rhythmMatchState(plan),visual,audible,volume:flowVolume(),start:clock()+4*plan.beat+.08,bpm,nextTone:0,nextCount:0};flowRun=run;flowStarting=false;
   if(!visual){
    flowSource=ctx.createMediaStreamSource(stream);flowNode=new AudioWorkletNode(ctx,'guitar-rhythm-onsets',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{capture:true}});flowGain=ctx.createGain();flowGain.gain.value=0;flowSource.connect(flowNode);flowNode.connect(flowGain);flowGain.connect(ctx.destination);
    flowNode.port.onmessage=e=>{if(!valid()||flowRun!==run)return;const d=e.data;
@@ -178,7 +199,11 @@ async function flowStart(){
    };
    stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(valid())flowStop('Mikrofonverbindung beendet.');}));
   }
-  const step=()=>{if(!valid()||flowRun!==run)return;const elapsed=clock()-run.start;if(audible)flowScheduleAudio(run,ctx);flowPaint(run,elapsed);if(!visual)flowRenderScore(run,elapsed);
+  if(audible){
+   const schedule=()=>{if(!valid()||flowRun!==run)return;try{flowScheduleAudio(run,ctx)}catch(e){flowStop('Tonwiedergabe fehlgeschlagen: '+e.message);}};
+   schedule();if(valid())flowAudioTimer=setInterval(schedule,35);
+  }
+  const step=()=>{if(!valid()||flowRun!==run)return;const elapsed=clock()-run.start;if(audible){try{flowScheduleAudio(run,ctx)}catch(e){flowStop("Tonwiedergabe fehlgeschlagen: "+e.message);return;}}flowPaint(run,elapsed);if(!visual)flowRenderScore(run,elapsed);
    if(elapsed>=plan.duration+plan.window+.4){const s=flowStats(run.state);flowStop('Abgeschlossen.');flowEl('flowNotes').innerHTML='';flowText('flowFeedback',visual?'Mitspielrunde abgeschlossen.':'Ergebnis: '+s.hits+' von '+s.total+' Treffern · '+s.score+' Punkte');if(!visual){flowText('flowResult','Timing: '+s.good+'/'+s.total+' · Tonhöhe: '+(s.pitchTotal?s.correct+'/'+s.pitchTotal:'keine Einzeltöne')+' · Verpasst: '+s.missed+' · Extra: '+s.extra);gsSkillAdd({mode:'rhythm',correct:s.good,total:s.total,bpm});if(s.pitchTotal)gsSkillAdd({mode:'pitch',correct:s.correct,total:s.pitchTotal,bpm});}return;}
    flowFrame=requestAnimationFrame(step);
   };flowFrame=requestAnimationFrame(step);
