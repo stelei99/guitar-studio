@@ -25,11 +25,11 @@ function gsRecStop(message='Aufnahme wird gespeichert.'){
 async function gsRecStart(){
  if(gsRecRun||gsRecStarting)return;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){gsRecStatus('Aufnahme benötigt HTTPS, Mikrofon und einen MediaRecorder-fähigen Browser.');return}
- stop();repDestroy();gsRecReleasePlayer();const name=gsRecEl('gsRecName')?.value.trim().slice(0,100)||'Gitarrenübung '+new Date().toLocaleDateString('de-DE'),token=++gsRecEpoch;gsRecStarting=true;gsRecControls();gsRecStatus('Warte auf Mikrofonfreigabe …');let stream=null;
+ if(page!=='improv'){stop();repDestroy();gsRecReleasePlayer();}const name=gsRecEl('gsRecName')?.value.trim().slice(0,100)||'Gitarrenübung '+new Date().toLocaleDateString('de-DE'),token=++gsRecEpoch;gsRecStarting=true;gsRecControls();gsRecStatus('Warte auf Mikrofonfreigabe …');let stream=null;
  try{
-  await gsRecOpenDb();if(token!==gsRecEpoch||page!=='recordings')return;
+  await gsRecOpenDb();if(token!==gsRecEpoch||!['recordings','improv'].includes(page))return;
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
-  if(token!==gsRecEpoch||page!=='recordings'){stream.getTracks().forEach(t=>t.stop());return}
+  if(token!==gsRecEpoch||!['recordings','improv'].includes(page)){stream.getTracks().forEach(t=>t.stop());return}
   const mime=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
   const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream),r={recorder,stream,chunks:[],started:performance.now(),duration:0,name,at:new Date().toISOString()};
   gsRecRun=r;gsRecStarting=false;

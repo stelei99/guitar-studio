@@ -21,10 +21,11 @@ function rhythmDspBlock(state,input,rate,frame){
 }
 if(typeof AudioWorkletProcessor!=='undefined'){
  class RhythmOnsetProcessor extends AudioWorkletProcessor{
-  constructor(options){super();this.state=rhythmDspState();this.serial=0;this.capture=!!options.processorOptions?.capture;this.pending=null;this.length=sampleRate>96000?16384:sampleRate>48000?8192:4096;this.delay=Math.round(sampleRate*.012)}
+  constructor(options){super();this.state=rhythmDspState();this.serial=0;this.capture=!!options.processorOptions?.capture;this.pending=null;this.sustain=!!options.processorOptions?.sustain;this.levelEvery=Math.round(sampleRate*.05);this.nextLevel=0;this.length=sampleRate>96000?16384:sampleRate>48000?8192:4096;this.delay=Math.round(sampleRate*.012)}
   process(inputs){
    const input=inputs[0]?.[0];if(!input?.length)return true;
    const onset=rhythmDspBlock(this.state,input,sampleRate,currentFrame);
+   if(this.sustain&&currentFrame>=this.nextLevel){this.nextLevel=currentFrame+this.levelEvery;let v=0;for(const x of input)v+=x*x;this.port.postMessage({type:'level',time:currentFrame/sampleRate,rms:Math.sqrt(v/input.length)});}
    if(onset){
     const id=++this.serial;this.port.postMessage({type:'onset',id,time:onset.time,strength:onset.strength});
     if(this.capture){this.pending={id,data:new Float32Array(this.length),offset:0,skip:this.delay}}

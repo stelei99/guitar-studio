@@ -4,6 +4,7 @@
 const guitarVoices=Object.freeze({
  nylon:{position:.19,partials:14,rolloff:1.55,decay:.64,damping:.73,stiffness:.000025,noise:.065,body:[195,390,780],bodyGain:.55},
  steel:{position:.145,partials:21,rolloff:1.15,decay:.46,damping:.44,stiffness:.000045,noise:.115,body:[105,225,475],bodyGain:.40},
+ harmonic:{position:.45,partials:7,rolloff:2.5,decay:.35,damping:1.75,stiffness:.00001,noise:.018,body:[195,390,780],bodyGain:.05},
  electric:{position:.115,partials:18,rolloff:1.30,decay:.29,damping:.37,stiffness:.000012,noise:.035,body:[340,1350,2700],bodyGain:.16}
 });
 function guitarVoiceName(voice){return Object.hasOwn(guitarVoices,voice)?voice:'nylon';}
