@@ -19,3 +19,15 @@ assert.deepEqual(imported.events[0].notes,[{string:1,fret:2,midi:66}]);assert.eq
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(html.includes('data-flow-lesson=')&&html.includes("else if(id==='flow')flowPage()"));assert.equal(html.match(/if\(page==='flow'\)flowStop\(\)/g).length,2);
 assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes('./guitar-flow.js'));
 console.log('PASS course notes, rests, timing/pitch, chord scoring, range timing, imported TAB positions, navigation and cache');
+// Exercise data only: real AlphaTab grace-note timing, including before/on-beat ornaments.
+ctx.engine=require(path.join(root,'vendor/alphaTab.min.js'));
+const variants=vm.runInContext(`
+['3.1{gr bb} 5.1 7.1 8.1 9.1 | 3.1 5.1 7.1 8.1','3.1{gr ob} 5.1 7.1 8.1 9.1 | 3.1 5.1 7.1 8.1'].map(tex=>{
+ const score=engine.importer.ScoreLoader.loadAlphaTex(tex,new engine.Settings());
+ const c=flowScoreChart(score,repFretInstruments(score)[0],0,1,'Übung');
+ const sound=flowPlan(c,60),mic=flowPlan(c,60,1,2,true);
+ return JSON.stringify({graces:c.graces,bars:c.bars,sound:sound.targets.map(t=>t.time),mic:mic.targets.map(t=>t.time)})
+})`,ctx).map(x=>JSON.parse(x));
+assert.equal(variants[0].graces,1);assert.deepEqual(variants[0].bars,[{bar:1,beat:0},{bar:2,beat:4}]);assert.deepEqual(variants[0].sound.slice(0,3),[0,.125,1.125]);assert.deepEqual(variants[1].sound.slice(0,3),[0,.125,1]);assert.deepEqual(variants[1].mic,[0,1,2,3,4,5,6,7]);
+const combined=JSON.parse(vm.runInContext(`JSON.stringify(flowPlan({bars:[{bar:1,beat:0}],duration:4,events:[{bar:1,beat:0,notes:[{string:1,fret:2,midi:66}]},{bar:1,beat:0,notes:[{string:6,fret:0,midi:40}]}]},60))`,ctx));assert.equal(combined.targets.length,1);assert.equal(combined.targets[0].midi,null);assert.equal(combined.targets[0].notes.length,2);
+console.log('PASS actual AlphaTab grace timing, microphone simplification and simultaneous voice merging');
