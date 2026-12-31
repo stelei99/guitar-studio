@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.9.4). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 3.0). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,11 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 3.0 – Musiklehre-Lernbuch
+
+- Eigenständige, durchsuchbare Kapitel mit ausführlichen Erklärungen, Tabellen, originalen Hörbeispielen und Verständnisfragen mit Lösungsbegründung. Grundlagen, Tonarten, Harmonielehre, musikalische Gestaltung und Gitarrenpraxis.
+- Interaktive Quintenzirkel-, Griffbrett-, Akkord-, CAGED-, Pentatonik- und Gehöransichten bleiben verfügbar. Leistungsabzeichen-Themen verlinken auf die entsprechenden Kapitel. Lernbuch-Fortschritt lokal; keine amtliche Prüfungsbewertung.
 
 ## Version 2.9.4 – Kompakte Akkordsuche
 
