@@ -1,1 +1,21 @@
 .cl-panel{min-width:0}.cl-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}.cl-search label,.cl-controls label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);min-width:0}.cl-search input,.cl-controls select{width:100%;min-width:0}.cl-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:12px 0}.cl-detail-grid{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);align-items:center;gap:16px}.cl-detail-grid>div:first-child{max-width:250px;margin:auto;width:100%}.cl-diagram{display:block;width:100%;height:auto;max-height:250px}.cl-tones{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.cl-tones>span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;min-width:36px;padding:5px 8px}.cl-tones small{color:var(--muted);font-size:10px}.cl-tones .cl-omitted{opacity:.55;text-decoration:line-through}.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px}.cl-variant{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:3px;padding:9px 5px;line-height:1.2}.cl-variant.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.cl-variant .cl-diagram{max-height:133px;max-width:145px}.cl-variant-label{font-size:12px;font-weight:600;min-height:28px;display:flex;align-items:center}.cl-variant .small{font-size:11px}.cl-fav-list{display:flex;flex-wrap:wrap;gap:6px}.cl-fav-list button{font-size:12px}.cl-audio{flex-wrap:wrap}.cl-grid+p,.cl-grid+button{margin-top:12px}@media(max-width:600px){.cl-detail-grid{grid-template-columns:minmax(0,1fr);gap:4px}.cl-detail-grid>div:first-child{max-width:185px}.cl-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.cl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cl-search input{font-size:16px}.cl-variant{min-height:175px}.cl-variant .cl-diagram{max-height:126px}}
+
+/* Compact search: expose the essentials, disclose secondary filters on demand. */
+.cl-panel [hidden]{display:none!important}
+.cl-panel{padding:12px}
+.cl-search{align-items:center;gap:6px}
+.cl-search input{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:8px 10px;height:40px;font-size:15px;min-width:0}
+.cl-search button,.cl-search-actions button,.cl-advanced-footer button{min-height:40px;padding:7px 10px;font-size:13px;line-height:1.2}
+.cl-panel #clSearchFeedback{margin:5px 0 0}
+.cl-controls{gap:7px;margin:8px 0}
+.cl-controls label{font-size:12px;gap:2px;line-height:1.25}
+.cl-controls select{min-height:37px;padding:6px 8px;font-size:14px}
+.cl-main-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cl-search-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cl-search-actions button{white-space:nowrap;min-width:0}
+.cl-advanced{border-top:1px solid var(--line);margin-top:9px;padding-top:1px}
+.cl-advanced-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cl-advanced-footer small{font-size:11px;color:var(--muted)}
+.cl-fav-list{margin-top:8px}
+@media(min-width:601px){.cl-panel{padding:16px}.cl-search-actions{grid-template-columns:repeat(2,max-content)}}
+@media(max-width:600px){.cl-search input{font-size:16px}.cl-advanced-footer button{min-height:40px}}

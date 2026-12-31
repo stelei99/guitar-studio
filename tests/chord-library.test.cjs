@@ -22,13 +22,16 @@ assert(vm.runInContext(`clDiagram(clGenerate(0,'major')[0],0,clType('major')).in
 // Exercise page controller, search, filters, favorites and the existing audio/board actions.
 const ui=vm.runInContext(`(()=>{
  const nodes=new Map();
- for(const id of ['content','clRoot','clType','clSearchFeedback','clQuery','clFind','clStyle','clPosition','clBass','clFavFilter','clReset','clFavList','clMore','clDetail','clCount','clGrid','clFavorite','clPlay','clArp','clStop','clBoard'])nodes.set(id,{value:'',hidden:false,querySelectorAll(){return []}});
+ for(const id of ['content','clRoot','clType','clSearchFeedback','clQuery','clFind','clStyle','clPosition','clBass','clFavFilter','clFilterToggle','clAdvanced','clReset','clFavList','clMore','clDetail','clCount','clGrid','clFavorite','clPlay','clArp','clStop','clBoard'])nodes.set(id,{value:'',hidden:false,attrs:{},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(){}},querySelectorAll(){return []}});
  globalThis.document={getElementById:id=>nodes.get(id)};
  globalThis.storage={data:{},get(k,d){return this.data[k]??d},set(k,v){this.data[k]=v}};
  globalThis.fretCount=19;globalThis.stop=()=>{};
  clPage();if(!nodes.get('clDetail').innerHTML.includes('Akkord'))throw Error('page');
+ if(!nodes.get('clAdvanced').hidden||!nodes.get('clSearchFeedback').hidden)throw Error('search not compact');
+ nodes.get('clFilterToggle').onclick();if(nodes.get('clAdvanced').hidden||nodes.get('clFilterToggle').attrs['aria-expanded']!=='true')throw Error('filter expansion');
+ nodes.get('clFilterToggle').onclick();if(!nodes.get('clAdvanced').hidden)throw Error('filter collapse');
  nodes.get('clQuery').value='C/E';nodes.get('clFind').onclick();
- if(clState.bass!=='4'||!clRows.length||clRows.some(v=>v.bass!==4))throw Error('search inversion');
+ if(clState.bass!=='4'||!clRows.length||clRows.some(v=>v.bass!==4)||!nodes.get('clFilterToggle').textContent.includes('(1)'))throw Error('search inversion / active filter');
  nodes.get('clFavorite').onclick();if(clFavorites().length!==1)throw Error('favorite save');
  nodes.get('clFavFilter').onclick();if(clRows.length!==1)throw Error('favorite filter');
  nodes.get('clReset').onclick();if(clState.bass!=='any'||clState.onlyFav)throw Error('filter reset');
