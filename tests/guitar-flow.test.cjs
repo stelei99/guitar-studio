@@ -31,3 +31,29 @@ const variants=vm.runInContext(`
 assert.equal(variants[0].graces,1);assert.deepEqual(variants[0].bars,[{bar:1,beat:0},{bar:2,beat:4}]);assert.deepEqual(variants[0].sound.slice(0,3),[0,.125,1.125]);assert.deepEqual(variants[1].sound.slice(0,3),[0,.125,1]);assert.deepEqual(variants[1].mic,[0,1,2,3,4,5,6,7]);
 const combined=JSON.parse(vm.runInContext(`JSON.stringify(flowPlan({bars:[{bar:1,beat:0}],duration:4,events:[{bar:1,beat:0,notes:[{string:1,fret:2,midi:66}]},{bar:1,beat:0,notes:[{string:6,fret:0,midi:40}]}]},60))`,ctx));assert.equal(combined.targets.length,1);assert.equal(combined.targets[0].midi,null);assert.equal(combined.targets[0].notes.length,2);
 console.log('PASS actual AlphaTab grace timing, microphone simplification and simultaneous voice merging');
+// Quarter, eighth, sixteenth, half and tied notes must retain their exact visual time ratios.
+const durations=JSON.parse(vm.runInContext(`JSON.stringify((()=>{
+ const c=flowLessonChart({id:'duration',name:'Notenwerte',bpm:60,bars:[[
+ {duration:.25,notes:[{s:1,f:0,m:64}]},{duration:.5,notes:[{s:2,f:0,m:59}]},{duration:1,notes:[{s:3,f:0,m:55}]},{duration:2,notes:[{s:4,f:0,m:50}]},{duration:.25,notes:[]}
+ ]]});
+ const p=flowPlan(c,60),scaled=flowPlan(c,120);
+ const g=p.targets.map(t=>flowNoteGeometry(p,t,t.notes[0],0));
+ const s=p.targets[3],release=flowNoteGeometry(p,s,s.notes[0],s.time+s.duration);
+ const two=flowPlan({bars:[{bar:1,beat:0}],duration:4,events:[{bar:1,beat:0,duration:1,notes:[{string:1,fret:0,midi:64}]},{bar:1,beat:0,duration:3,notes:[{string:6,fret:0,midi:40}]}]},60);
+ // A tie across beats must lengthen the original without adding an attack.
+ const st={bars:[]},instrument={staff:st,tuning:[64,59,55,50,45,40],capo:0,max:24};
+ const b={staff:st,voices:[]},v={bar:b,beats:[]};b.voices=[v];st.bars=[b];
+ const n={isStringed:true,string:6,fret:3},dest={isStringed:true,string:6,fret:3,isTieDestination:true,tieOrigin:n},dest2={isStringed:true,string:6,fret:3,isTieDestination:true,tieOrigin:dest};
+ v.beats=[{voice:v,playbackStart:0,playbackDuration:960,notes:[n]},{voice:v,playbackStart:960,playbackDuration:960,notes:[dest]},{voice:v,playbackStart:1920,playbackDuration:960,notes:[dest2]},{voice:v,playbackStart:2880,playbackDuration:960,isRest:true,notes:[]}];
+ const tied=flowPlan(flowScoreChart({tempo:60,masterBars:[{timeSignatureNumerator:4,timeSignatureDenominator:4}]},instrument,0,0,'Bindung'),60);
+ return {dur:p.targets.map(t=>t.notes[0].duration),scaled:scaled.targets.map(t=>t.notes[0].duration),ratios:g.map(x=>x.width/g[0].width),release,two:two.targets[0].notes.map(n=>n.duration),tie:tied.targets.map(t=>({time:t.time,duration:t.duration}))}
+})())`,ctx));
+assert.deepEqual(durations.dur,[.25,.5,1,2]);assert.deepEqual(durations.scaled,[.125,.25,.5,1]);
+for(let i=0;i<4;i++)assert(Math.abs(durations.ratios[i]-[1,2,4,8][i])<1e-8);
+assert(Math.abs(durations.release.end-.17)<1e-8);assert.equal(durations.release.held,false);
+assert.deepEqual(durations.two,[1,3]);assert.deepEqual(durations.tie,[{time:0,duration:3}]);
+const els=new Map();ctx.document.getElementById=id=>{if(!els.has(id))els.set(id,{innerHTML:'',textContent:'',value:0,max:0});return els.get(id)};
+vm.runInContext(`(()=>{const p=flowPlan({bars:[{bar:1,beat:0}],duration:4,events:[{bar:1,beat:0,duration:4,notes:[{string:1,fret:0,midi:64}]}]},60);flowPaint({plan:p,state:rhythmMatchState(p),visual:true},2)})()`,ctx);
+assert.match(els.get('flowNotes').innerHTML,/flow-note-tail.*holding/);
+assert(!els.get('flowNotes').innerHTML.includes('class="flow-note '),'bar remains after head leaves the screen');
+console.log('PASS individual duration, proportional length, same time scale at release, continued ties, simultaneous note lengths, sustained-tail paint');

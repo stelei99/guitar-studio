@@ -3,3 +3,11 @@
 .flow-version{font-size:11px;color:var(--muted);font-weight:500;vertical-align:middle}.flow-volume{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.flow-volume input{width:100px;accent-color:var(--accent)}.flow-volume strong{font-variant-numeric:tabular-nums;min-width:36px}
 
 .flow-note small{font-size:8px;line-height:1;font-weight:700;position:absolute;top:-9px;white-space:nowrap;background:#253b36;color:#fff4d8;border-radius:4px;padding:1px 3px}
+
+/* Note-value bars use the same horizontal time scale as the moving attack markers. */
+.flow-note-tail{position:absolute;height:6px;transform:translateY(-50%);border-radius:0 4px 4px 0;background:#d7e8d9;opacity:.8;z-index:1;pointer-events:none;box-shadow:0 0 3px #0005}
+.flow-note-tail[style*="--lane:2"],.flow-note-tail[style*="--lane:5"]{background:#e5c986}
+.flow-note-tail[style*="--lane:3"],.flow-note-tail[style*="--lane:6"]{background:#aecee3}
+.flow-note-tail.hit{background:#78df9d}.flow-note-tail.warn{background:#f1bf69}.flow-note-tail.miss{background:#e8867c;opacity:.6}
+.flow-note-tail.holding{opacity:1;box-shadow:0 0 6px #fff5}
+.flow-hitline{z-index:2;pointer-events:none}.flow-note{z-index:3}

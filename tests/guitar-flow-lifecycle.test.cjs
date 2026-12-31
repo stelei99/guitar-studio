@@ -20,5 +20,8 @@ for(const [id,value] of Object.entries({flowBpm:'60',flowFrom:'1',flowTo:'1',flo
  vm.runInContext('flowCtx.currentTime=flowRun.start+.91',ctx);frame();assert.equal(tones[1].m,59);assert.equal(tones[1].when,vm.runInContext('flowRun.start+1',ctx));vm.runInContext('flowStop()',ctx);assert(soundStops>0);assert.equal(vm.runInContext('flowSounds.size',ctx),0);
  const toneCount=tones.length,clickCount=clicks.length;el('flowVolume').value='100';await vm.runInContext('flowTestAudio()',ctx);assert.equal(requested,3);assert.equal(clicks.length,clickCount+1);assert.equal(tones.length,toneCount+1);assert.equal(tones.at(-1).volume,.36);assert.match(el('flowStatus').textContent,/Tontest/);vm.runInContext('flowStop()',ctx);assert.equal(vm.runInContext('flowSounds.size',ctx),0);
  for(const effect of ['drive','delay','hall']){el('flowEffect').value=effect;await vm.runInContext('flowTestAudio()',ctx);assert(tones.at(-1).output);assert.notEqual(tones.at(-1).output,tones.at(-1).ctx.destination);vm.runInContext('flowStop()',ctx);}
+ const first=tones.length;
+ vm.runInContext(`(()=>{const ctx=new window.AudioContext(),plan=flowPlan({bars:[{bar:1,beat:0}],duration:4,events:[{bar:1,beat:0,duration:.5,notes:[{string:1,fret:0,midi:64}]},{bar:1,beat:0,duration:2,notes:[{string:6,fret:0,midi:40}]}]},60);flowScheduleAudio({plan,start:ctx.currentTime,nextCount:4,nextTone:0,volume:1,output:ctx.destination},ctx)})()`,ctx);
+ assert.equal(tones.length,first+2);assert.equal(tones[first].duration,.47);assert.equal(tones[first+1].duration,1.88);
  console.log('PASS: Flow effects routed through audio graph, microphone activation, compensated onset, scrolling, resource cleanup, permission race and denial, no-mic mode');
 })().catch(e=>{console.error(e);process.exitCode=1});
