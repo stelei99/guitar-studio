@@ -89,7 +89,8 @@
 <script src="./studio-tools.js"></script>
 <script src="./recording.js"></script>
 <script src="./free-library.js"></script>
-<script src="./guitar-flow.js?v=301"></script>
+<script src="./guitar-sound.js?v=302"></script>
+<script src="./guitar-flow.js?v=302"></script>
 <script src="./exam-data.js?v=280"></script>
 <script src="./exam-studio.js?v=300"></script>
 <script>
@@ -248,7 +249,7 @@ function drawScore(){
 }
 
 function context(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();return audio.resume()}
-function pluck(m,when=audio.currentTime,seconds=1.6,ctx=audio,volume=.18,output=ctx.destination){let f=440*2**((m-69)/12),duration=Math.max(.08,Math.min(8,seconds)),length=Math.round(ctx.sampleRate*duration),buf=ctx.createBuffer(1,length,ctx.sampleRate),d=buf.getChannelData(0),N=Math.max(2,Math.round(ctx.sampleRate/f)),ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;for(let i=0;i<length;i++){let k=i%N;d[i]=ring[k]*Math.exp(-2.2*i/length);ring[k]=.497*(ring[k]+ring[(k+1)%N])}let src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;g.gain.setValueAtTime(volume,when);g.gain.setValueAtTime(volume,when+Math.max(0,duration-.07));g.gain.linearRampToValueAtTime(0,when+duration);src.connect(g);g.connect(output);src.onended=()=>sounding.delete(src);sounding.add(src);src.start(when);return src}
+function pluck(m,when=audio.currentTime,seconds=1.6,ctx=audio,volume=.18,output=ctx.destination,voice='nylon'){const duration=Math.max(.08,Math.min(8,seconds)),src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=guitarBuffer(ctx,m,duration,voice);g.gain.setValueAtTime(volume,when);g.gain.setValueAtTime(volume,when+Math.max(0,duration-.055));g.gain.linearRampToValueAtTime(0,when+duration);src.connect(g);g.connect(output);src.onended=()=>sounding.delete(src);sounding.add(src);src.start(when,0,duration);return src}
 function tick(accent){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=accent?1050:720;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.07)}
 let playToken=0;const sounding=new Set();function stop(){for(const src of sounding){try{src.stop()}catch{}}sounding.clear();playToken++;playing=false;clearTimeout(timer);timer=null;active=-1;document.querySelectorAll('.note-highlight.on,.beat.on').forEach(e=>e.classList.remove('on'));if($('#play'))$('#play').textContent='▶ Spielen';if($('#metroPlay'))$('#metroPlay').textContent='▶ Start'}
 async function play(){

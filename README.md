@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 3.0.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 3.0.2). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,12 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 3.0.2 – Natürlichere Gitarrenklänge
+
+- Lokales, prozedurales Saitenmodell mit stimmgenauen Teiltönen, Saitendämpfung, Anschlagsgeräusch und Korpusresonanzen. Gitarrentöne in Griffbrett, Akkordbibliothek, Musiklehre und weiteren Übungen nutzen standardmäßig Nylon.
+- Guitar Flow: Klassik/Nylon, Akustik/Stahl, E-Gitarre/Clean sowie vorhandene Overdrive-, Delay- und Hall-Effekte. Vorhandene Klangwahl bleibt erhalten; neue Einstellungen beginnen mit Nylon. Die bisherigen Repertoire- und Kursplayer bleiben beim AlphaTab-Soundfont.
+- Dauerunabhängiger natürlicher Ausklang, begrenzter Speicher für wiederverwendbare Klangpuffer, keine zusätzlichen Downloads oder Samples. Die Klänge sind modelliert, keine echten Instrumentenaufnahmen.
 
 ## Version 3.0.1 – Notendauern in Guitar Flow
 
