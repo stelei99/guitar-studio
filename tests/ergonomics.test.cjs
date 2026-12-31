@@ -23,4 +23,7 @@ assert(player.indexOf('id="repPlay"')<player.indexOf('id="repViewport"'));assert
 assert(player.includes('class="gs-transport"'));assert(player.includes('class="gs-player-options"'));
 assert(inline.includes('storage.set(\'done\',done);progress();gsRefreshCourseMarkers()'));assert(!inline.includes("storage.set('done',done);stop();progress();coursePage(c,current)"));
 assert(html.includes('tabindex="-1"'));assert(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes('./ergonomics.css'));
+const css=fs.readFileSync(path.join(root,'ergonomics.css'),'utf8'),navRule=css.match(/#gsMobileNav\{display:grid;[^}]+\}/)?.[0]||'';
+assert(navRule.includes('position:fixed;inset:auto 0 0;margin:0;'),'mobile nav must override the generic nav bottom margin');
+assert(navRule.includes('safe-area-inset-bottom'),'safe-area inset is retained');
 console.log('PASS grouped navigation, touch menu, Escape and focus restoration, focus preference, score-first transport, non-restarting completion, offline stylesheet');
