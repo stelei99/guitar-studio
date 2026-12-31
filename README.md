@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.5). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.6). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.6 – Guitar Flow
+
+- Sechs horizontale TAB-Saitenbahnen mit vorbeilaufenden Bundzahlen, Spiellinie, Vorzähler, Tempo und Taktbereich. Startseite, Training, Kurslektionen und Repertoire bieten Einstiegspunkte.
+- Mikrofonmodus nutzt die vorhandene lokale Anschlag- und monophone Tonanalyse; Akkorde werden nur im Timing bewertet. Mitspielmodus ist ohne Mikrofon möglich. Latenzkorrektur manuell, keine Aufnahme.
+- Vollständige Mikrofonrunden speichern Timing und Einzeltontreffer in der vorhandenen adaptiven Leistungsstatistik (mit bestehender Praim-Synchronisierung). Kein automatischer Kursabschluss.
+- Importierte Gitarrenspuren mit sechs Saiten können aus dem Repertoire über Taktbereich und Spuren geöffnet werden. Lineare notierte Taktfolge bei festem Tempo; komplexe Mehrstimmigkeit, Dead Notes und Verzierungsnoten werden nicht unterstützt. Fehlende TAB-Positionen werden als spielbare Vorschläge berechnet.
 
 ## Version 2.5 – Ergonomie
 
