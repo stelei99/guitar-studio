@@ -45,6 +45,16 @@ assert.equal(vm.runInContext(`lazSection='quiz';lazNew('scale');lazGrade(lazQ.an
 assert.equal(vm.runInContext(`lazMakePractice('c');document.content.innerHTML.includes('In Guitar Flow spielen')`,ctx),true);
 assert.equal(vm.runInContext(`lazMakePractice('sight');!document.content.innerHTML.includes('In Guitar Flow spielen')&&document.content.innerHTML.includes('Lösung / TAB anzeigen')`,ctx),true);
 assert.equal(vm.runInContext(`lazStartSimulation();for(let i=0;i<lazSession.ids.length;i++){lazHeard=true;lazGrade(lazQ.answer);lazNext()}lazSection==='result'&&lazSession.answers.every(a=>a.correct)`,ctx),true);
+const varied=json(`(()=>{let count=0;for(const level of Object.keys(lazLevels)){const variants=new Set();for(let i=0;i<200;i++){const rhythm=lazRhythm(level,rng);if(Math.abs(rhythm.p.reduce((n,x)=>n+x[0],0)-4)>1e-8)throw Error('rhythm sum');
+const q=lazQuestion(level,'dictation',rng),pitches=q.audio.map(e=>e.notes[0]),base=q.reference;variants.add(q.solutionStaff.map(n=>n.duration).join(','));
+if(level==='bronze'&&(pitches[0]!==base||pitches.some(m=>m<base||m>base+9)))throw Error('Bronze range');
+if(level==='silver'&&(pitches[0]!==base||pitches.some(m=>m<base||m>base+12)))throw Error('Silver range');
+if(level==='gold'&&(![58,60,62].includes(base)||pitches.some(m=>m<base-1||m>base+12)))throw Error('Gold range');
+if(q.solutionStaff.reduce((a,n)=>a+n.duration,0)!==4)throw Error('dictation duration');
+count++;}if(variants.size<4)throw Error('insufficient variety');}return count;})()`);
+assert.equal(varied,600);
+assert(vm.runInContext(`lazStaff([{rest:true,duration:1},{m:60,duration:.75}]).includes('119101') && lazStaff([{m:60,duration:.75}]).includes('<circle')`,ctx));
+assert(vm.runInContext(`!lazIsCorrect({answer:'C E G | F A C',chordGroups:[['C','E','G'],['F','A','C']]},'C E G | F C A')`,ctx));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 for(const f of ['exam-data.js','exam-studio.js','exam-studio.css'])assert(html.includes(f)&&sw.includes(f));
 assert(html.includes("else if(id==='exam')lazExamPage()"));
