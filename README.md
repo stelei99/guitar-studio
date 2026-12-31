@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.9). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.9.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,11 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.9.1 – Erweiterte Akkordbibliothek
+
+- 12 Grundtöne und 24 Akkordtypen (288 Kombinationen), lokale generierte Griffvarianten, vorhandene Einsteigergriffe, Fingersatzdiagramme, Klangvorschau und Griffbrettübergabe.
+- Akkordsuche nach deutschen Namen, Filter nach Bass/Umkehrung, Lage und Griffart, lokale Merkliste. Bei erweiterten Akkorden können nicht zwingend benötigte Töne entfallen; sie werden ausdrücklich markiert. Standardstimmung, keine beliebigen Nicht-Akkordtöne als Slash-Bass. Fingersätze sind praktikable Vorschläge, keine individuelle Handprüfung.
 
 ## Version 2.9 – Smart Fingering
 
