@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.7). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.8). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,13 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.8 – Leistungsabzeichen Südtirol
+
+- Eigener Prüfungsbereich Bronze, Silber und Gold: Gehör, Musiktheorie, praktische Übungen, Prüfungsprogramm und Trainingssimulation. Orientiert an den offiziellen Theorieanforderungen ab 2025/26 sowie Gitarrenanforderungen ab 2022 (Links im Studio).
+- Generierte Gehör- und Theoriefragen, selbständige Textantworten, Notenbild-Aufgaben, Wiederholung mit lokaler Statistik. Inhaltliches Training, keine amtliche Prüfungsbewertung; rhythmische Schreibweisen können mehrdeutig sein.
+- Eigenständige Tonleiter-, Kadenz-, Zweiklang-, Begleit- und Blattspielübungen mit Guitar Flow; Noten der Pflichtwerke werden nicht mitgeliefert. Programmwahl und manuelle Praxis-Selbsteinschätzung lokal gespeichert. Interne Arbeitsmappen und individuelle Prüfungsdetails bleiben bei der Musikschule.
+- Eingaben zur Notenschreibung erfolgen über Notennamen und Werttokens, nicht über einen vollständigen Partitureditor.
 
 ## Version 2.7 – Guitar Flow mit Effekten und verbessertem Import
 
