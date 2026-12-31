@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 3.7). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 3.7.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -10,6 +10,10 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
 
+## Version 3.7.1 – Schlankes Studio
+
+Der interne Noten- und TAB-Editor samt Menüeintrag und Guitar-Flow-Schaltfläche wurde entfernt. Extern bearbeitete Partituren (z. B. aus SoundScore) bleiben über den vorhandenen MusicXML-/Repertoire-Import nutzbar. Bestehende Repertoire-Dateien, TAB-Anzeige, Smart Fingering, Kursexport und Trainingsdaten bleiben unverändert. Ein eventuell gespeicherter Editorentwurf wird nicht gelöscht, ist jedoch im aktuellen Studio nicht mehr bearbeitbar.
+
 ## Version 3.1–3.7 – Guitar Studio Pro
 
 - **3.1 Guitar Flow Pro:** Schrittmodus wartet im Mikrofonmodus auf einen erkannten Einzelton (Akkordhinweise experimentell, Überspringen möglich). Wiederholung des Bereichs, des schwächsten Takts oder +5 BPM ab 85 % sicheren Treffern bis zum Zieltempo. Taktstatistik, selbstständige Scrollgeschwindigkeit, mobiler Fokusmodus, sichtbare Anschlagfinger.
@@ -17,7 +21,7 @@ Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter 
 - **3.3 Smart Fingering Pro:** zwei Optimierungsvarianten vergleichen, Lagewechsel, Gesamtbewegung und vorbereitbare Kontakte anzeigen. Anschlagfinger-Empfehlungen und Griffvorbereitung in der alternativen TAB und Guitar Flow. Heuristische Vorschläge; nicht individuell anatomisch geprüft.
 - **3.4 TAB-Editor:** eigenständige 4/4-Übung mit einer Stimme einschließlich Akkorden und Pausen, Saiten/Bünde, linke/rechte Hand, Rhythmus, Taktmarkierungen/Notizen, TAB- und Tonnamenvorschau, lokale Speicherung, Vorschauklang, Guitar Flow und MusicXML-Export. Kompatible aktive Guitar-Flow-Übung als Kopie übernehmen; komplexe Mehrstimmigkeit, andere Stimmung, Bindungen und Spezialtechniken nicht in den Basis-Editor übernehmen. Kein grafischer Notensatzeditor, keine Originaldatei wird geändert.
 - **3.5 Spielerkennung:** geschätzte Ausklingdauer isolierter Einzeltöne über Signalpegel; Frequenzhinweise auf erwartete Akkordtöne. Keine sichere polyphone Transkription, keine zuverlässige Diagnose von Nebengeräuschen oder individuelle Sustain-Bewertung bei mehrstimmigem Spiel. Timing und monophone Tonhöhe bleiben eigenständige Messgrößen.
-- **3.6 Coach:** letzter schwieriger Takt, passendes freies Übungsstück nach Lernziel, schwächere Prüfungsthemen und Fortschritt der drei Leistungsabzeichen im Übungsplan. Bestehende Tagespläne und synchronisierte Leistungsdaten bleiben erhalten. Neue detaillierte Taktstatistik und Editorentwurf bleiben lokal.
+- **3.6 Coach:** letzter schwieriger Takt, passendes freies Übungsstück nach Lernziel, schwächere Prüfungsthemen und Fortschritt der drei Leistungsabzeichen im Übungsplan. Bestehende Tagespläne und synchronisierte Leistungsdaten bleiben erhalten. Neue detaillierte Taktstatistik bleibt lokal.
 - **3.7 Tonstudio:** eigene Akkordfolge mit 1–32 Takten (Dur, Moll, 7, m7, maj7), Mixer für Bass, Gitarre und Schlagzeug, Begleitung mit lokaler Mikrofonaufnahme und A/B-Vergleich im Aufnahmestudio. Keine getrennte Direktaufnahme der Instrumentenstems; Kopfhörer für reine Gitarrenaufnahme empfohlen. Generische synthetische Übungsbegleitung, keine bekannten Songs.
 
 ## Version 3.0.2 – Natürlichere Gitarrenklänge
