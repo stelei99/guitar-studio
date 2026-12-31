@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 2.8). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 2.9). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,12 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 2.9 – Smart Fingering
+
+- Lokale alternative Fingersatzberechnung für sechssaitige Gitarrenspuren, einschließlich eigener Stimmung und Kapodaster. Vier Präferenzen: geringe Bewegung, Akkordgriffe, klassische Gitarre und E-Gitarre. Leersaiten optional; unvermeidbare bleiben zulässig.
+- Begrenzte Beam-Suche in notierter Reihenfolge über die ganze Spur; simultane und gehaltene Noten, Handlage, mögliche Barrégriffe, vorbereitbare Griffe und Greiffinger 1–4. Verbindungen und Spezialtechniken werden nicht verschoben; bei nicht sicher lösbaren Passagen bleibt das Original aktiv. Kein Anspruch auf mathematisch optimalen oder medizinisch/individuell geeigneten Fingersatz.
+- Separate optimierte TAB im Repertoire mit ursprünglicher Partitur als Rhythmusreferenz, synchron zum Mitspiel-Griffbrett und optional in Guitar Flow. Finger- und Lagevorschläge sind heuristisch, nicht als verbindliche Griffvorschrift gedacht. Originaldatei, Originalnotation, Audio und Export bleiben unverändert. Berechnung nur lokal; Wiederholungen und individuelle Handanatomie werden nicht modelliert.
 
 ## Version 2.8 – Leistungsabzeichen Südtirol
 
