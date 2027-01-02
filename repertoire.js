@@ -221,13 +221,14 @@ function repOriginalStaffs(score){
  const staffs=score.tracks.flatMap(track=>track.staves).filter(staff=>staff.showTablature&&!staff.showStandardNotation);
  return value=>{for(const staff of staffs)staff.showStandardNotation=String(value)==='0';};
 }
-function repSetView(api,engine,value){
+function repApplyViewSettings(api,engine,value){
  const view=repViewConfig(engine,value);
  api.settings.display.staveProfile=view.profile;
  api.settings.notation.fingeringMode=view.fingeringMode;
  for(const [element,visible] of Object.entries(view.elements))api.settings.notation.elements.set(Number(element),visible);
- api.updateSettings();api.render();
+ api.updateSettings();
 }
+function repSetView(api,engine,value){repApplyViewSettings(api,engine,value);api.render();}
 async function repOpen(item,isNew=false,options={}){repDestroy();let token=repLoadToken;repLoading=true;document.getElementById('repPlayer').hidden=true;repMessage(options.course?'Kursnotation wird vorbereitet …':'Partitur wird lokal eingelesen …');let api;const currentPage=options.active||(()=>page==='repertoire');const valid=()=>token===repLoadToken&&currentPage();
  try{const engine=await repEngine();if(!valid())return;const prepared=options.build?{notice:options.notice||''}:await repPrepare(item);if(!valid())return;const score=options.build?options.build(engine):engine.importer.ScoreLoader.loadScoreFromBytes(prepared.data,new engine.Settings());if(!score?.tracks?.length||!score.masterBars?.length)throw Error('Leere Partitur.');
  const sheet=document.getElementById('repSheet');sheet.innerHTML='';document.getElementById('repPlayer').hidden=false;
@@ -265,7 +266,7 @@ practice=repInitPractice({api,score,item,live,fret,track,from,to,speed,play,stop
  document.getElementById('repAll').onclick=()=>practice.all();
  document.querySelectorAll('[data-rep-mute]').forEach(x=>x.onchange=()=>api.changeTrackMute([score.tracks[Number(x.dataset.repMute)]],x.checked));
  document.querySelectorAll('[data-rep-solo]').forEach(x=>x.onchange=()=>api.changeTrackSolo([score.tracks[Number(x.dataset.repSolo)]],x.checked));
- repMessage('Noten werden gerendert, Klangbibliothek wird geladen …');if(api.load(score,[0])===false)throw Error('Partitur konnte nicht geladen werden.');if(!options.course){const browser=document.getElementById('repBrowser');if(browser)browser.open=false;document.getElementById('repPlayer')?.scrollIntoView?.({block:'start',behavior:'smooth'})}if(live()&&api.isReadyForPlayback){practice.ready();play.disabled=false;stop.disabled=false;repLoading=false;api.metronomeVolume=options.course ? .65 : 0;api.isLooping=!!options.course;repMessage(options.course?'Lektion ist bereit.':'Stück ist bereit.');}
+ repMessage('Noten werden gerendert, Klangbibliothek wird geladen …');repApplyViewSettings(api,engine,initialView);if(api.load(score,[0])===false)throw Error('Partitur konnte nicht geladen werden.');if(!options.course){const browser=document.getElementById('repBrowser');if(browser)browser.open=false;document.getElementById('repPlayer')?.scrollIntoView?.({block:'start',behavior:'smooth'})}if(live()&&api.isReadyForPlayback){practice.ready();play.disabled=false;stop.disabled=false;repLoading=false;api.metronomeVolume=options.course ? .65 : 0;api.isLooping=!!options.course;repMessage(options.course?'Lektion ist bereit.':'Stück ist bereit.');}
  }catch(e){if(valid()){if(api){try{api.destroy()}catch{}repApi=null}repLoading=false;repMessage((options.course?'Noten-Engine':'Import')+' fehlgeschlagen: '+(e.message||e),true);options.onError?.()}}
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(['repFretSection','repViewport'].includes(b.dataset.repScroll))document.getElementById(b.dataset.repScroll)?.scrollIntoView?.({block:'start',behavior:'smooth'});if(b.hasAttribute?.('data-rep-browse')){const browser=document.getElementById('repBrowser');if(browser){browser.open=true;browser.scrollIntoView?.({block:'start',behavior:'smooth'});browser.querySelector('summary')?.focus({preventScroll:true})}}if(b.hasAttribute?.('data-rep-info'))document.getElementById('gsSongDetails')?.scrollIntoView?.({block:'start',behavior:'smooth'});if(b.dataset.repOpen){const x=repLibrary.find(x=>x.id===b.dataset.repOpen);if(x)await repOpen(x)}if(b.dataset.repRemove){const x=repLibrary.find(x=>x.id===b.dataset.repRemove);if(!x||!confirm('Dieses Stück aus dem lokalen Repertoire entfernen?'))return;try{if(repDb)await repWrite(x,true);if(repCurrent?.id===x.id){repDestroy();document.getElementById('repPlayer').hidden=true;const details=document.getElementById('gsSongDetails');if(details)details.hidden=true}repLibrary=repLibrary.filter(y=>y.id!==x.id);repList()}catch(err){repMessage('Entfernen fehlgeschlagen: '+err.message,true)}}if(b.dataset.repSave){const x=repLibrary.find(x=>x.id===b.dataset.repSave);if(!x)return;const u=URL.createObjectURL(new Blob([x.bytes]));const a=document.createElement('a');a.href=u;a.download=x.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}});

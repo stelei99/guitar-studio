@@ -29,10 +29,10 @@ assert.equal(counts.lessons,79);assert.equal(counts.bars,208);assert(counts.note
 const markup=vm.runInContext('repPlayerMarkup()',ctx);for(const id of ['repPlay','repFretBoard','repTrainBegin','repFrom','repCountIn','repPassSave','repSheet'])assert(markup.includes('id="'+id+'"'));
 // Verify actual AlphaTab SVG output, not merely the view selector configuration.
 const demo=engine.importer.ScoreLoader.loadAlphaTex('1.1{lf 1 rf 2} 2.1 3.1 4.1');
-function renderView(value){
+function renderView(value,score=demo){
  Object.assign(ctx,{value});const view=vm.runInContext('repViewConfig(engine,value)',ctx),settings=new engine.Settings();
  settings.fillFromJson({core:{engine:'svg',enableLazyLoading:false},display:{staveProfile:view.profile},notation:{fingeringMode:view.fingeringMode,elements:view.elements}});
- const renderer=new engine.rendering.ScoreRenderer(settings);renderer.width=800;let svg='';renderer.error.on(e=>{throw e});renderer.partialRenderFinished.on(e=>svg+=e.renderResult);renderer.renderScore(demo,[0]);renderer.destroy();return svg;
+ const renderer=new engine.rendering.ScoreRenderer(settings);renderer.width=800;let svg='';renderer.error.on(e=>{throw e});renderer.partialRenderFinished.on(e=>svg+=e.renderResult);renderer.renderScore(score,[0]);renderer.destroy();return svg;
 }
 const original=renderView('0'),combined=renderView('1'),withFingers=renderView('2');
 assert(original.includes('&#57508;')); // a score notehead
@@ -42,6 +42,20 @@ assert(combined.includes('&#57508;')&&combined.includes('&#57453;'));
 assert(!combined.includes('&#60696;')&&!combined.includes('&#60697;'));
 for(const fret of [1,2,3,4])assert(new RegExp('>'+fret+'</text>').test(combined));
 assert(withFingers.includes('&#60696;')&&!withFingers.includes('&#57453;'));
+// Check the exact same rendering pipeline on every lesson across every course/style.
+const allFingeringGlyph=/&#(?:6068[89]|6069[0-35-9]|60700);/;
+let cleanLessons=0;
+for(const course of courses)for(const lesson of course.lessons){
+ const score=built.get(lesson.id).score;
+ for(const value of ['0','1']){
+  const svg=renderView(value,score);
+  assert(!allFingeringGlyph.test(svg),course.id+': '+lesson.id+' unexpected fingering in '+value);
+  assert.equal(svg.includes('&#57453;'),value==='1',course.id+': '+lesson.id+' TAB clef');
+ }
+ cleanLessons++;
+}
+assert.equal(cleanLessons,79);
+console.log('PASS clean score and combined notation SVGs for all '+cleanLessons+' lessons ('+courses.map(c=>c.id).join(', ')+')');
 ctx.demo=demo;demo.tracks[0].staves[0].showStandardNotation=false;
 vm.runInContext("const show=repOriginalStaffs(demo);show('0')",ctx);assert(demo.tracks[0].staves[0].showStandardNotation);assert(renderView('0').includes('&#57508;'));
 vm.runInContext("show('3')",ctx);assert(!demo.tracks[0].staves[0].showStandardNotation);
