@@ -32,6 +32,10 @@ ctx.lesson={id:'test',name:'Test',bpm:60,bars:[[{s:1,f:0,m:64,l:0,r:'i'},{s:1,f:
  await vm.runInContext("repOpen({id:'fallback',courseLessonId:'test',passages:[]},false,{course:true,defaultSound:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);
  assert(instances.at(-1).settings.player.soundFont.endsWith('sonivox.sf2'));
  assert.equal(instances.at(-1).settings.notation.isNotationElementVisible(engine.NotationElement.EffectFingering),false);
+ ctx.storage={get:(k,d)=>k==='playerDefaults'?{view:'3',metro:'off',loop:'on'}:d};
+ vm.runInContext(fs.readFileSync(path.join(root,'settings.js'),'utf8'),ctx);
+ await vm.runInContext("repOpen({id:'prefs',courseLessonId:'test',passages:[]},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);
+ assert.equal(instances.at(-1).settings.display.staveProfile,3);assert.equal(instances.at(-1).metronomeVolume,0);assert.equal(instances.at(-1).isLooping,true);
  vm.runInContext('repDestroy()',ctx);const instanceCount=instances.length;
  ctx.valid=false;await vm.runInContext("repOpen({id:'discard'},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);assert.equal(instances.length,instanceCount);
  console.log('PASS: shared controller binds actual lesson model, playback/tempo, local passage saving, cleanup and invalidated loading; no repertoire duplication');

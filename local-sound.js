@@ -28,4 +28,14 @@ async function gsLocalFontChoose(file){
  if(!gsLocalFontValid(header,file.size))throw Error('Keine gültige SF2-SoundFont-Datei.');
  const value={name:file.name||'Eigener SoundFont',blob:file};return {value,persistent:await gsLocalFontSet(value)};
 }
-function gsLocalSoundMarkup(){return '<div class="gs-local-sound"><h3>Gitarrenklang auf diesem Gerät</h3><p class="small" id="gsLocalSoundStatus">Standard-SoundFont</p><div class="row"><label class="small">Eigener GM-SoundFont (.sf2, bis 64 MiB)<input type="file" id="gsLocalSoundFile" accept=".sf2"></label><button id="gsLocalSoundReset" type="button">Standardklang</button></div><p class="small">Die Klangdatei bleibt im Browser und wird nicht auf die Praim oder GitHub übertragen. Beim Wechsel wird die Partitur neu geladen.</p></div>';}
+function gsLocalSoundMarkup(){return '<div class="gs-local-sound"><h3>SoundFont</h3><p class="small" id="gsLocalSoundStatus" role="status">Standard-SoundFont</p><div class="row"><label class="small">Eigener GM-SoundFont (.sf2, bis 64 MiB)<input type="file" id="gsLocalSoundFile" accept=".sf2"></label><button id="gsLocalSoundReset" type="button">Standardklang</button></div><p class="small">Die Klangdatei bleibt im Browser und wird nicht auf die Praim oder GitHub übertragen. Gilt für alle Notenplayer ab dem nächsten Öffnen einer Lektion oder eines Stücks.</p></div>';}
+
+async function gsLocalSoundBind(){
+ const status=document.getElementById('gsLocalSoundStatus'),file=document.getElementById('gsLocalSoundFile'),reset=document.getElementById('gsLocalSoundReset');
+ if(!status||!file||!reset)return;
+ const show=text=>{if(document.getElementById('gsLocalSoundStatus')===status)status.textContent=text;};
+ const busy=on=>{file.disabled=on;reset.disabled=on;};
+ busy(true);const current=await gsLocalFontGet();show(current?'Eigener SoundFont: '+current.name:'Standard-SoundFont');busy(false);
+ file.onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;busy(true);try{const result=await gsLocalFontChoose(f);show('Eigener SoundFont: '+result.value.name+(result.persistent?' · gespeichert':' · nur für diese Sitzung (Browserspeicher nicht verfügbar)'));}catch(err){show(err.message+' Der bisherige Klang bleibt aktiv.');}finally{busy(false);}};
+ reset.onclick=async()=>{busy(true);const saved=await gsLocalFontSet(null);show(saved?'Standard-SoundFont · gespeichert':'Standard-SoundFont · nur für diese Sitzung');busy(false);};
+}

@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 4.0). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 4.1). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,11 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 4.1 – Zentrale Einstellungen
+
+- Einstellungen im Hauptmenü: eigener SoundFont für alle Notenplayer, Kursklang nach Stilrichtung oder einheitlich, Vorgaben für Notenansicht, Metronom und Loop.
+- Klang und Effekte von Guitar Flow zentral; direkter Lautstärkeregler bleibt verfügbar. Vorhandene gerätebezogene Klangwahl wird übernommen. Der SoundFont bleibt lokal, Guitar Flow nutzt weiterhin seine eigene Synthese.
 
 ## Version 4.0 – Einfacher üben
 

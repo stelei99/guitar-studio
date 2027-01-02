@@ -2,7 +2,7 @@
 'use strict';
 const courseSounds=[{id:24,name:'Nylon-Gitarre'},{id:25,name:'Western / Stahlsaiten'},{id:26,name:'Jazz-Gitarre'},{id:27,name:'E-Gitarre clean'},{id:28,name:'E-Gitarre gedämpft'},{id:29,name:'Overdrive'},{id:30,name:'Verzerrte E-Gitarre'}];
 function courseDefaultSound(courseId){return courseId==='electric'?27:courseId==='blues'||courseId==='finger'?25:24}
-function courseSound(courseId){const v=Number(storage.get('courseSound:'+courseId,courseDefaultSound(courseId)));return courseSounds.some(s=>s.id===v)?v:courseDefaultSound(courseId)}
+function courseSound(courseId){const global=storage.get('courseSoundGlobal','auto');if(global!=='auto'&&courseSounds.some(s=>s.id===Number(global)))return Number(global);const v=Number(storage.get('courseSound:'+courseId,courseDefaultSound(courseId)));return courseSounds.some(s=>s.id===v)?v:courseDefaultSound(courseId)}
 function courseEvent(raw){return typeof raw?.duration==='number'?raw:{duration:1,notes:Array.isArray(raw)?raw:[raw]}}
 // Techniques are explicit annotations only on lessons that teach them.
 // Pitch/fret pairs and durations remain those authored in the existing lesson.
@@ -50,24 +50,22 @@ function courseBuildScore(lesson,courseId,engine,program=courseDefaultSound(cour
  score.finish(settings);return score;
 }
 function courseEngineMarkup(course,lesson){
- const program=courseSound(course.id),sound=courseSounds.map(s=>'<option value="'+s.id+'" '+(program===s.id?'selected':'')+'>'+s.name+'</option>').join('');
- return '<div id="courseEngine"><details class="gs-course-setup"><summary>Klang &amp; Anzeige</summary><div class="course-engine-controls"><label>Gitarrenklang <select id="courseSound">'+sound+'</select></label>'+(lesson.id==='b06'?'<label><input id="courseShuffle" type="checkbox" checked> Shuffle</label>':'')+'<button id="courseFallbackToggle">Einfache Ansicht</button></div></details><div id="repStatus" class="rep-status gs-course-status" role="status">Noten-Engine wird geladen …</div>'+repPlayerMarkup()+'</div>';
+ return '<div id="courseEngine"><details class="gs-course-setup"><summary>Anzeige &amp; Spielweise</summary><div class="course-engine-controls">'+(lesson.id==='b06'?'<label><input id="courseShuffle" type="checkbox" checked> Shuffle</label>':'')+'<button id="courseFallbackToggle">Einfache Ansicht</button></div></details><div id="repStatus" class="rep-status gs-course-status" role="status">Noten-Engine wird geladen …</div>'+repPlayerMarkup()+'</div>';
 }
 let courseUsingLegacy=false;
 function courseMountPlayer(course,lesson){
- const toggle=document.getElementById('courseFallbackToggle'),legacy=document.getElementById('courseLegacy'),engineWrap=document.getElementById('courseEngine'),sound=document.getElementById('courseSound'),shuffle=document.getElementById('courseShuffle');
- if(!toggle||!legacy||!engineWrap||!sound)return;
+ const toggle=document.getElementById('courseFallbackToggle'),legacy=document.getElementById('courseLegacy'),engineWrap=document.getElementById('courseEngine'),shuffle=document.getElementById('courseShuffle');
+ if(!toggle||!legacy||!engineWrap)return;
  courseUsingLegacy=false;
  const active=()=>page===course.id&&current.id===lesson.id&&document.getElementById('courseEngine')===engineWrap&&!courseUsingLegacy;
  const load=()=>{
   stop();const item={id:'lesson:'+lesson.id,courseLessonId:lesson.id,title:lesson.name,artist:'Guitar Studio',passages:storage.get('coursePassages:'+lesson.id,[])};
-  return repOpen(item,false,{course:true,active,build:engine=>courseBuildScore(lesson,course.id,engine,Number(sound.value),{shuffle:shuffle?shuffle.checked:true}),notice:'Noten und TAB, Gitarrenklang aus Soundfont, mitlaufendes Griffbrett und Übungsstudio. Töne und Rhythmus stammen aus der Kurslektion.',onError:()=>{if(active()){legacy.hidden=false;toggle.textContent='alphaTab erneut versuchen';courseUsingLegacy=true;const p=document.getElementById('repPlayer');if(p)p.hidden=true}}});
+  return repOpen(item,false,{course:true,active,build:engine=>courseBuildScore(lesson,course.id,engine,courseSound(course.id),{shuffle:shuffle?shuffle.checked:true}),notice:'Noten und TAB, Gitarrenklang aus Soundfont, mitlaufendes Griffbrett und Übungsstudio. Töne und Rhythmus stammen aus der Kurslektion.',onError:()=>{if(active()){legacy.hidden=false;toggle.textContent='alphaTab erneut versuchen';courseUsingLegacy=true;const p=document.getElementById('repPlayer');if(p)p.hidden=true}}});
  };
  toggle.onclick=()=>{
   if(courseUsingLegacy){courseUsingLegacy=false;legacy.hidden=true;toggle.textContent='Einfache Ansicht';load()}
   else{repDestroy();courseUsingLegacy=true;legacy.hidden=false;const p=document.getElementById('repPlayer');if(p)p.hidden=true;toggle.textContent='Zur alphaTab-Ansicht';repMessage('Einfache Noten- und TAB-Vorschau aktiv.')}
  };
- sound.onchange=()=>{storage.set('courseSound:'+course.id,Number(sound.value));if(!courseUsingLegacy)load()};
  if(shuffle)shuffle.onchange=()=>{if(!courseUsingLegacy)load()};
  load();
 }

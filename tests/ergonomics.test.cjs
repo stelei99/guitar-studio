@@ -8,7 +8,7 @@ const ctx={document:{body:element('body'),querySelector:element,getElementById:e
 vm.createContext(ctx);
 vm.runInContext('const $=s=>document.querySelector(s);'+inline.slice(inline.indexOf('const gsQuickPages='),inline.indexOf('function go(')),ctx);
 vm.runInContext('gsInitShell();renderNav()',ctx);
-for(const id of ['home','courses','practice','repertoire','plan','exam','sync','beginner','library','flow','trainer','mastery','ear','rhythm','improv','skills','chords','theory','mic','recordings','tools'])assert(element('#nav').innerHTML.includes('data-page="'+id+'"'),id);
+for(const id of ['home','courses','practice','repertoire','plan','exam','sync','beginner','library','flow','trainer','mastery','ear','rhythm','improv','skills','chords','theory','mic','recordings','tools','settings'])assert(element('#nav').innerHTML.includes('data-page="'+id+'"'),id);
 assert(element('#nav').innerHTML.includes('Quintenzirkel'));assert.equal((element('#nav').innerHTML.match(/class="gs-nav-group"/g)||[]).length,5);
 assert(element('#gsMobileNav').innerHTML.includes('data-page="courses"'));assert(element('#gsMobileNav').innerHTML.includes('data-page="practice"'));assert(element('#nav').innerHTML.includes('data-page="trainer"'));
 assert.equal((element('#gsMobileNav').innerHTML.match(/<button\b/g)||[]).length,5,'mobile nav must fit one row of five buttons');

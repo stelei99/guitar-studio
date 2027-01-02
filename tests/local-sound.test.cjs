@@ -12,7 +12,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'local-sound.js'),'utf8'),ctx);
  assert.equal((await vm.runInContext('gsLocalFontGet()',ctx)).blob,ctx.file);
  await vm.runInContext('gsLocalFontSet(null)',ctx);assert.equal(await vm.runInContext('gsLocalFontGet()',ctx),null);
  assert(vm.runInContext('gsLocalSoundMarkup()',ctx).includes('Standardklang'));
- for(const f of ['index.html','sw.js'])assert(fs.readFileSync(path.join(root,f),'utf8').includes('local-sound.js?v=390'));
+ for(const f of ['index.html','sw.js'])assert(fs.readFileSync(path.join(root,f),'utf8').includes('local-sound.js?v=410'));
  const js=fs.readFileSync(path.join(root,'local-sound.js'),'utf8');assert(!/\bfetch\s*\(/.test(js));
  console.log('PASS local SoundFont validation, memory-only fallback, reset, no network transfer, PWA assets.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
