@@ -51,7 +51,7 @@ function courseBuildScore(lesson,courseId,engine,program=courseDefaultSound(cour
 }
 function courseEngineMarkup(course,lesson){
  const program=courseSound(course.id),sound=courseSounds.map(s=>'<option value="'+s.id+'" '+(program===s.id?'selected':'')+'>'+s.name+'</option>').join('');
- return '<div id="courseEngine"><div class="panel course-engine-tools"><div class="row space"><h3>Notenplayer</h3><span class="small">alphaTab · '+lesson.bpm+' BPM</span></div><div class="course-engine-controls"><label>Gitarrenklang <select id="courseSound">'+sound+'</select></label>'+(lesson.id==='b06'?'<label><input id="courseShuffle" type="checkbox" checked> Shuffle</label>':'')+'<button id="courseFallbackToggle">Einfache Ansicht</button></div><div id="repStatus" class="rep-status" role="status">Noten-Engine wird geladen …</div></div>'+repPlayerMarkup()+'</div>';
+ return '<div id="courseEngine"><details class="gs-course-setup"><summary>Klang &amp; Anzeige</summary><div class="course-engine-controls"><label>Gitarrenklang <select id="courseSound">'+sound+'</select></label>'+(lesson.id==='b06'?'<label><input id="courseShuffle" type="checkbox" checked> Shuffle</label>':'')+'<button id="courseFallbackToggle">Einfache Ansicht</button></div></details><div id="repStatus" class="rep-status gs-course-status" role="status">Noten-Engine wird geladen …</div>'+repPlayerMarkup()+'</div>';
 }
 let courseUsingLegacy=false;
 function courseMountPlayer(course,lesson){
