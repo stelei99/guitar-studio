@@ -38,7 +38,9 @@ const original=renderView('0'),combined=renderView('1'),withFingers=renderView('
 assert(original.includes('&#57508;')); // a score notehead
 assert(!original.includes('&#60696;')&&!original.includes('&#60697;')); // left/right fingering glyphs
 assert(!original.includes('&#57453;')); // TAB clef
-assert(combined.includes('&#60696;')&&combined.includes('&#57453;'));
+assert(combined.includes('&#57508;')&&combined.includes('&#57453;'));
+assert(!combined.includes('&#60696;')&&!combined.includes('&#60697;'));
+for(const fret of [1,2,3,4])assert(new RegExp('>'+fret+'</text>').test(combined));
 assert(withFingers.includes('&#60696;')&&!withFingers.includes('&#57453;'));
 ctx.demo=demo;demo.tracks[0].staves[0].showStandardNotation=false;
 vm.runInContext("const show=repOriginalStaffs(demo);show('0')",ctx);assert(demo.tracks[0].staves[0].showStandardNotation);assert(renderView('0').includes('&#57508;'));

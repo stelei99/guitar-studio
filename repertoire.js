@@ -212,10 +212,10 @@ function repInitPractice({api,score,item,live,fret,track,from,to,speed,play,stop
  resetSteps();renderPassages();
  return {ready(){setReady();renderPassages()},range(){endTraining('Tempotraining beendet.');resetPreview();const [a,b]=rangeIndices();setRange(a,b);resetSteps();repMessage('Übungsbereich: Takte '+(a+1)+'–'+(b+1)+'.')},all(){endTraining('Tempotraining beendet.');resetPreview();api.stop();fret.clear();api.playbackRange=null;api.tickPosition=0;from.value='0';to.value=String(score.masterBars.length-1);resetSteps();repMessage('Ganzes Stück ausgewählt.')},play(){if(preview){api.stop();resetPreview();fret.clear();api.play()}else api.playPause()},stop(){endTraining('Tempotraining beendet.',false);resetPreview();api.stop();fret.clear()},speed(){endTraining('Tempo manuell eingestellt.');setSpeed(Number(speed.value))},track(){endTraining('Spur geändert.');if(preview)api.stop();resetPreview();resetSteps()},loop(){api.isLooping=loop.checked}};
 }
-// Original is a reading-only score view. Move fingering out of the score and hide its effect band.
+// Original and Noten + TAB use uncluttered score notation. Hide both left- and right-hand fingerings.
 function repViewConfig(engine,value){
- const original=String(value)==='0',elements=engine.NotationElement;
- return {profile:original?engine.StaveProfile.Score:Number(value),fingeringMode:original?engine.FingeringMode.SingleNoteEffectBand:engine.FingeringMode.ScoreDefault,elements:{[elements.EffectFingering]:!original,[elements.ChordDiagrams]:!original}};
+ const original=String(value)==='0',clean=original||String(value)==='1',elements=engine.NotationElement;
+ return {profile:original?engine.StaveProfile.Score:Number(value),fingeringMode:clean?engine.FingeringMode.SingleNoteEffectBand:engine.FingeringMode.ScoreDefault,elements:{[elements.EffectFingering]:!clean,[elements.ChordDiagrams]:!original}};
 }
 function repOriginalStaffs(score){
  const staffs=score.tracks.flatMap(track=>track.staves).filter(staff=>staff.showTablature&&!staff.showStandardNotation);

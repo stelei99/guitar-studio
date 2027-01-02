@@ -15,10 +15,11 @@ ctx.lesson={id:'test',name:'Test',bpm:60,bars:[[{s:1,f:0,m:64,l:0,r:'i'},{s:1,f:
 (async()=>{
  await vm.runInContext("repOpen({id:'lesson:test',courseLessonId:'test',passages:[]},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);
  assert.equal(instances.length,1);const api=instances[0];assert.equal(api.settings.display.staveProfile,1);assert.equal(api.score.tempo,60);assert.equal(el('repPlay').disabled,false);assert.equal(el('repMix').hidden,true);assert.equal(api.isLooping,true);assert.equal(api.metronomeVolume,.65);assert.equal(vm.runInContext('repLibrary.length',ctx),0);
+ assert.equal(api.settings.notation.isNotationElementVisible(engine.NotationElement.EffectFingering),false);
  const fingering=engine.NotationElement.EffectFingering,diagrams=engine.NotationElement.ChordDiagrams,firstNote=api.score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0],finger=firstNote.rightHandFinger;
- for(const [value,profile,show] of [['0',2,false],['1',1,true],['2',2,true],['3',3,true],['0',2,false]]){
+ for(const [value,profile,show] of [['0',2,false],['1',1,false],['2',2,true],['3',3,true],['0',2,false]]){
   el('repView').onchange({target:{value}});assert.equal(api.settings.display.staveProfile,profile);
-  assert.equal(api.settings.notation.isNotationElementVisible(fingering),show);assert.equal(api.settings.notation.isNotationElementVisible(diagrams),show);
+  assert.equal(api.settings.notation.isNotationElementVisible(fingering),show);assert.equal(api.settings.notation.isNotationElementVisible(diagrams),value!=='0');
   assert.equal(api.settings.notation.fingeringMode,show?engine.FingeringMode.ScoreDefault:engine.FingeringMode.SingleNoteEffectBand);
   assert.equal(firstNote.rightHandFinger,finger);assert.equal(firstNote.fret,0);assert.equal(firstNote.realValue,64);
  }
