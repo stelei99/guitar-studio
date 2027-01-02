@@ -26,6 +26,13 @@ ctx.lesson={id:'test',name:'Test',bpm:60,bars:[[{s:1,f:0,m:64,l:0,r:'i'},{s:1,f:
  el('repPlay').onclick();assert(api.played);el('repSpeed').value='50';el('repSpeed').oninput();assert.equal(api.playbackSpeed,.5);assert.match(el('repSpeedLabel').textContent,/30 BPM/);
  el('repPassName').value='Takt 1';await el('repPassSave').onclick();const saved=JSON.parse(storage.get('gs-coursePassages:test'));assert.equal(saved[0].name,'Takt 1');assert.equal(saved[0].a,0);
  vm.runInContext('repDestroy()',ctx);assert(api.destroyed);
- ctx.valid=false;await vm.runInContext("repOpen({id:'discard'},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);assert.equal(instances.length,1);
+ ctx.localBlob=new Blob([Buffer.from('RIFF0000sfbk')]);ctx.gsLocalFontGet=async()=>({name:'Local GM.sf2',blob:ctx.localBlob});
+ await vm.runInContext("repOpen({id:'local',courseLessonId:'test',passages:[]},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);
+ assert(instances.at(-1).settings.player.soundFont.startsWith('blob:'));
+ await vm.runInContext("repOpen({id:'fallback',courseLessonId:'test',passages:[]},false,{course:true,defaultSound:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);
+ assert(instances.at(-1).settings.player.soundFont.endsWith('sonivox.sf2'));
+ assert.equal(instances.at(-1).settings.notation.isNotationElementVisible(engine.NotationElement.EffectFingering),false);
+ vm.runInContext('repDestroy()',ctx);const instanceCount=instances.length;
+ ctx.valid=false;await vm.runInContext("repOpen({id:'discard'},false,{course:true,active:()=>valid,build:e=>courseBuildScore(lesson,'classic',e)})",ctx);assert.equal(instances.length,instanceCount);
  console.log('PASS: shared controller binds actual lesson model, playback/tempo, local passage saving, cleanup and invalidated loading; no repertoire duplication');
 })().catch(e=>{console.error(e);process.exitCode=1});

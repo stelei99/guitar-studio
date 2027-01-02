@@ -1,6 +1,6 @@
 # Guitar Studio
 
-Deutschsprachige responsive Gitarren-Lernplattform (Version 3.8.3). Rein statisch, ohne Server oder externe Abhängigkeiten.
+Deutschsprachige responsive Gitarren-Lernplattform (Version 3.9). Rein statisch, ohne Server oder externe Abhängigkeiten.
 
 ## Start
 
@@ -9,6 +9,11 @@ index.html im Browser öffnen oder im Projektverzeichnis `python3 -m http.server
 ## GitHub Pages
 
 Repository anlegen, den Inhalt dieses Ordners in dessen Wurzel hochladen. Unter Settings → Pages „Deploy from a branch“, main und /(root) wählen. Bei kostenlosem GitHub-Konto ist hierfür in der Regel ein öffentliches Repository erforderlich. Kein privater Lernfortschritt wird an GitHub übertragen.
+
+## Version 3.9 – Gitarrenklang im Browser
+
+- Unter „Taktbereich und Spuren“ können Kurse und Repertoire einen eigenen, rechtmäßig bezogenen General-MIDI-SoundFont (.sf2, maximal 64 MiB) aus dem Dateisystem des Geräts verwenden. Der Browser speichert ihn in IndexedDB; keine Synchronisierung, kein Server-Update. Standardklang lässt sich jederzeit wiederherstellen. Die Qualität hängt vom gewählten SoundFont ab; bei Ladefehlern wird der Standardklang verwendet.
+- Guitar Flow verwendet einen sanften lokalen Dynamikkompressor zur Begrenzung lauter Spitzen, weiterhin mit der vorhandenen Saitensynthese, Klangreglern und Effekten. Eigene SF2-Dateien wirken nur auf den Notenplayer, nicht auf Guitar Flow. Keine Betriebssystem- oder Treibereinstellungen werden geändert.
 
 ## Version 3.8.3 – Einheitliche Notenansichten
 
