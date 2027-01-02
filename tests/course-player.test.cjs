@@ -27,4 +27,20 @@ assert.equal(built.get('b06').score.masterBars[0].tripletFeel,engine.model.Tripl
 const b06=courses.find(c=>c.id==='blues').lessons.find(l=>l.id==='b06');ctx.b06=b06;const straight=vm.runInContext('courseBuildScore(b06,"blues",engine,25,{shuffle:false})',ctx);assert.equal(straight.masterBars[0].tripletFeel,engine.model.TripletFeel.NoTripletFeel);
 assert.equal(counts.lessons,79);assert.equal(counts.bars,208);assert(counts.notes>899);
 const markup=vm.runInContext('repPlayerMarkup()',ctx);for(const id of ['repPlay','repFretBoard','repTrainBegin','repFrom','repCountIn','repPassSave','repSheet'])assert(markup.includes('id="'+id+'"'));
+// Verify actual AlphaTab SVG output, not merely the view selector configuration.
+const demo=engine.importer.ScoreLoader.loadAlphaTex('1.1{lf 1 rf 2} 2.1 3.1 4.1');
+function renderView(value){
+ Object.assign(ctx,{value});const view=vm.runInContext('repViewConfig(engine,value)',ctx),settings=new engine.Settings();
+ settings.fillFromJson({core:{engine:'svg',enableLazyLoading:false},display:{staveProfile:view.profile},notation:{fingeringMode:view.fingeringMode,elements:view.elements}});
+ const renderer=new engine.rendering.ScoreRenderer(settings);renderer.width=800;let svg='';renderer.error.on(e=>{throw e});renderer.partialRenderFinished.on(e=>svg+=e.renderResult);renderer.renderScore(demo,[0]);renderer.destroy();return svg;
+}
+const original=renderView('0'),combined=renderView('1'),withFingers=renderView('2');
+assert(original.includes('&#57508;')); // a score notehead
+assert(!original.includes('&#60696;')&&!original.includes('&#60697;')); // left/right fingering glyphs
+assert(!original.includes('&#57453;')); // TAB clef
+assert(combined.includes('&#60696;')&&combined.includes('&#57453;'));
+assert(withFingers.includes('&#60696;')&&!withFingers.includes('&#57453;'));
+ctx.demo=demo;demo.tracks[0].staves[0].showStandardNotation=false;
+vm.runInContext("const show=repOriginalStaffs(demo);show('0')",ctx);assert(demo.tracks[0].staves[0].showStandardNotation);assert(renderView('0').includes('&#57508;'));
+vm.runInContext("show('3')",ctx);assert(!demo.tracks[0].staves[0].showStandardNotation);
 console.log('PASS: '+counts.lessons+' actual alphaTab scores with MIDI generation, '+counts.bars+' bars and '+counts.notes+' exact pitches/frets; technique annotations, shared UI and shuffle switch');
